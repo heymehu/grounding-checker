@@ -38,6 +38,7 @@ def test_examples(name, expected):
     "reference, claim, verdict",
     [
         ("The cap is $50.", "The cap is $50.00.", "supported"),
+        ("Rent is $900 and parking is $50.", "Parking is $900 and rent is $50.", "partial"),
         ("The cap is $50.", "The cap is 50 days.", "partial"),
         ("Keep 2 receipts.", "Keep 3 receipts.", "partial"),
         ("Wait 2 business days.", "Wait 2 days.", "partial"),
@@ -48,3 +49,40 @@ def test_facts(reference, claim, verdict):
     result, = check(reference, claim)
     assert result.verdict == verdict
     assert result.evidence == reference
+
+
+@pytest.mark.parametrize(
+    "claim, verdict",
+    [
+        ("Customers pay a $20 deposit and a $10 cleaning fee.", "partial"),
+        ("Customers pay a $20 cleaning fee and a $10 deposit.", "supported"),
+        ("The deposit is $20.", "partial"),
+        ("The cleaning fee is $20.00.", "supported"),
+    ],
+)
+def test_amounts_stay_with_their_items(claim, verdict):
+    policy = "Customers pay a $10 deposit and a $20 cleaning fee."
+    result, = check(policy, claim)
+    assert result.verdict == verdict
+    assert result.evidence == policy
+    if verdict == "partial":
+        assert "$20" in result.reason and "deposit" in result.reason
+
+
+@pytest.mark.parametrize(
+    "date, verdict",
+    [
+        ("10 February 2027", "supported"),
+        ("2027-02-10", "supported"),
+        ("2027/2/10", "supported"),
+        ("11 February 2027", "partial"),
+        ("10 February 2028", "partial"),
+        ("02/10/2027", "partial"),
+    ],
+)
+def test_calendar_dates(date, verdict):
+    policy = "The winter sale ends on February 10, 2027."
+    claim = f"The winter sale ends on {date}."
+    result, = check(policy, claim)
+    assert result.verdict == verdict
+    assert (result.evidence, result.claim) == (policy, claim)

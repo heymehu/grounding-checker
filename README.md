@@ -43,6 +43,7 @@ evidence string is empty and the table shows `(none)`.
    Ignore blank parts.
 2. Extract numbers, percentages, currency amounts, durations, and dates. Keep each
    fact together so `30 days` cannot match `$30`. Normalize money such as `$50.00` to `$50`.
+   Treat `February 10, 2027`, `10 February 2027`, and `2027-02-10` as the same date.
 3. Record common negations, remove stopwords, and trim a few word endings.
    Count each remaining word once.
 4. Pick the policy sentence sharing the most content words. Break ties by matching
@@ -54,12 +55,17 @@ evidence string is empty and the table shows `(none)`.
 | --- | --- |
 | No shared words or less than 40% overlap | `unsupported` |
 | Negation differs | `unsupported` |
-| Any claim fact is missing from the selected sentence | `partial` |
+| A price belongs to a different item, or a claim fact is missing | `partial` |
 | Overlap is at least 40% but below 80% | `partial` |
 | At least 80% overlap and all checks pass | `supported` |
 
 The thresholds are named constants in [checker.py](grounding_checker/checker.py).
 They are simple heuristics. The overlap fraction measures word coverage.
+
+For lists of charges, the checker splits the sentence at separators such as
+“and” or a comma. It pairs each price with nearby words and looks for a unique
+best match in the evidence. Reordering a $10 deposit and a $20 cleaning fee
+preserves both pairs. Swapping the prices changes the verdict to `partial`.
 
 ## Tests and verification
 
@@ -71,7 +77,7 @@ python -m pytest -q
 ```
 
 I ran the Python commands on Windows with Python 3.12.10 and pytest 9.1.1.
-All 10 cases passed. Make was unavailable on that machine, so I ran both recipes directly.
+All 21 cases passed. Make was unavailable on that machine, so I ran both recipes directly.
 
 | Handwritten answer | Observed verdicts in order |
 | --- | --- |
@@ -81,16 +87,20 @@ All 10 cases passed. Make was unavailable on that machine, so I ran both recipes
 | [Contradiction](examples/contradiction.txt) | unsupported |
 | [Off topic](examples/off_topic.txt) | unsupported |
 
-Five more cases check equivalent money amounts, mismatched units, a count, business
-days, and a changed date. I also checked empty inputs and multiple claims on one
-line. The omission check flagged four sentences for the mixed answer and zero
-when the policy was compared with itself.
+The other 16 cases cover money, units, counts, business days, price assignments,
+and calendar dates. I also reran the CLI and function on a separate policy.
+Both matched the expected verdicts on all 10 claims, including swapped fees and
+an equivalent date. I checked empty inputs, missing files, multiple claims on
+one line, and repeatability. The omission check flagged four sentences for the
+mixed answer and zero when the policy was compared with itself.
 
 ## Known limitations
 
 One sentence supplies all the evidence for a claim. The checker can miss paraphrases,
-accept an invented detail, and misread negation. Dates in different formats can also
-fail to match. See [three errors reproduced with the sample policy](LIMITATIONS.md).
+accept an invented detail, and misread negation. Price matching can miss swaps
+when several amounts share one phrase or the labels tie. Dates like `02/10/2027`
+are compared literally because month and day order depends on locale.
+See [three errors reproduced with the sample policy](LIMITATIONS.md).
 
 ## With more time
 

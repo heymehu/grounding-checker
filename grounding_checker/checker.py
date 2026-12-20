@@ -13,17 +13,18 @@ STOPWORDS = set("""
     will would may should i we you it they your our their this that
 """.split())
 NEGATION = re.compile(r"\b(?:no|not|never|cannot|without)\b|\b[a-z]+n['’]t\b")
-MONTH = (
-    r"(?:january|february|march|april|may|june|july|august|"
-    r"september|october|november|december)"
-)
+MONTHS = (
+    "january february march april may june july august september october november december"
+).split()
+MONTH = "(?:" + "|".join(MONTHS) + ")"
 NUMBER = r"\d+(?:,\d{3})*(?:\.\d+)?"
+MONEY = rf"[$£€]\s*{NUMBER}"
 # Match whole facts first so that $30 cannot stand in for 30 days.
 FACT = re.compile(
     rf"\b{MONTH}\s+\d{{1,2}}(?:,?\s+\d{{4}})?\b"
     rf"|\b\d{{1,2}}\s+{MONTH}(?:\s+\d{{4}})?\b"
     r"|\b\d{1,4}[-/]\d{1,2}[-/]\d{1,4}\b"
-    rf"|[$£€]\s*{NUMBER}"
+    rf"|{MONEY}"
     rf"|{NUMBER}[\s-]+(?:business\s+)?(?:minute|hour|day|week|month|year)s?\b"
     rf"|{NUMBER}%?",
     re.IGNORECASE,
@@ -63,7 +64,55 @@ def _normalize_fact(value: str) -> str:
         if "." in amount:
             amount = amount.rstrip("0").rstrip(".")
         return value[0] + amount
+    # Keep ambiguous numeric dates literal. Year-first dates have a clear order.
+    if re.fullmatch(r"\d{4}[-/]\d{1,2}[-/]\d{1,2}", value):
+        year, month, day = re.split(r"[-/]", value)
+        return f"{year}-{int(month):02d}-{int(day):02d}"
+    # Full English month names are unambiguous in either order.
+    parts = value.replace(",", "").split()
+    if len(parts) >= 2 and (parts[0] in MONTHS or parts[1] in MONTHS):
+        month, day = parts[:2]
+        if day in MONTHS:
+            month, day = day, month
+        year = parts[2] + "-" if len(parts) == 3 else ""
+        return f"{year}{MONTHS.index(month) + 1:02d}-{int(day):02d}"
     return value
+
+
+def _words(prose: str) -> set[str]:
+    tokens = re.findall(r"[a-z]+", NEGATION.sub(" ", prose))
+    return {_stem(token) for token in tokens if token not in STOPWORDS}
+
+
+def _prices(text: str) -> list[tuple[str, set[str]]]:
+    """Pair each price with local words in simple lists of charges."""
+    prices = []
+    for item in re.split(r"\b(?:and|or|plus)\b|[;&]|,(?!\d)", text.lower()):
+        matches = list(re.finditer(MONEY, item))
+        if len(matches) != 1:
+            continue
+        match = matches[0]
+        # Handle both "$10 deposit" and "deposit is $10".
+        label = _words(item[match.end():]) or _words(item[:match.start()])
+        if label:
+            prices.append((_normalize_fact(match.group()), label))
+    return prices
+
+
+def _price_conflict(claim: str, evidence: str) -> str:
+    prices = _prices(evidence)
+    if len(prices) < 2:
+        return ""
+    for amount, label in _prices(claim):
+        ranked = sorted(prices, key=lambda pair: len(label & pair[1]), reverse=True)
+        price, words = ranked[0]
+        shared = label & words
+        if len(shared) == len(label & ranked[1][1]):
+            continue  # No unique match for this label.
+        if price != amount:
+            item = " ".join(sorted(shared))
+            return f"The {item} is {price} in the policy and {amount} in the claim."
+    return ""
 
 
 def _analyze(text: str) -> _Sentence:
@@ -71,9 +120,7 @@ def _analyze(text: str) -> _Sentence:
     facts = {_normalize_fact(m.group()) for m in FACT.finditer(lower)}
     prose = FACT.sub(" ", lower)
     negated = bool(NEGATION.search(prose))
-    tokens = re.findall(r"[a-z]+", NEGATION.sub(" ", prose))
-    words = {_stem(token) for token in tokens if token not in STOPWORDS}
-    return _Sentence(text, words, facts, negated)
+    return _Sentence(text, _words(prose), facts, negated)
 
 
 def _sentences(text: str) -> list[_Sentence]:
@@ -102,6 +149,9 @@ def _judge(claim: _Sentence, policy: list[_Sentence]) -> Result:
     if claim.negated != best.negated:
         return Result(claim.text, "unsupported", best.text, "Negation differs.")
 
+    conflict = _price_conflict(claim.text, best.text)
+    if conflict:
+        return Result(claim.text, "partial", best.text, conflict)
     missing = sorted(claim.facts - best.facts)
     if missing:
         reason = "Evidence lacks " + ", ".join(missing) + "."
