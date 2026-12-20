@@ -43,8 +43,11 @@ evidence string is empty and the table shows `(none)`.
    Ignore blank parts.
 2. Extract numbers, percentages, currency amounts, durations, and dates. Keep each
    fact together so `30 days` cannot match `$30`. Normalize money such as `$50.00` to `$50`.
-   Treat `February 10, 2027`, `10 February 2027`, and `2027-02-10` as the same date.
-3. Record common negations, remove stopwords, and trim a few word endings.
+   Treat `February 10, 2027`, `10 Feb. 2027`, and `2027-02-10` as the same date.
+   Compare whole minutes, hours, days, and weeks in equivalent units. Keep business
+   days separate.
+3. Track negation across simple clauses separated by “but” or a semicolon.
+   Remove stopwords and trim a few word endings.
    Count each remaining word once.
 4. Pick the policy sentence sharing the most content words. Break ties by matching
    facts, then by fewer content words, then by document order.
@@ -54,16 +57,18 @@ evidence string is empty and the table shows `(none)`.
 | Condition | Verdict |
 | --- | --- |
 | No shared words or less than 40% overlap | `unsupported` |
-| Negation differs | `unsupported` |
-| A price belongs to a different item, or a claim fact is missing | `partial` |
+| A rule detects a contradiction in negation, roles, timing, eligibility, or a limit | `unsupported` |
+| A value belongs to a different item, a change runs backwards, or a fact is missing | `partial` |
+| Two matching policy sentences jointly cover a simple list | `supported` |
+| A list lacks evidence or the claim adds a flagged qualifier such as “overnight” | `partial` |
 | Overlap is at least 40% but below 80% | `partial` |
 | At least 80% overlap and all checks pass | `supported` |
 
 The thresholds are named constants in [checker.py](grounding_checker/checker.py).
 They are simple heuristics. The overlap fraction measures word coverage.
 
-For lists of charges, the checker splits the sentence at separators such as
-“and” or a comma. It pairs each price with nearby words and looks for a unique
+For lists of charges or durations, the checker splits the sentence at separators such as
+“and” or a comma. It pairs each value with nearby words and looks for a unique
 best match in the evidence. Reordering a $10 deposit and a $20 cleaning fee
 preserves both pairs. Swapping the prices changes the verdict to `partial`.
 
@@ -77,7 +82,7 @@ python -m pytest -q
 ```
 
 I ran the Python commands on Windows with Python 3.12.10 and pytest 9.1.1.
-All 21 cases passed. Make was unavailable on that machine, so I ran both recipes directly.
+All 56 tests passed. Make was unavailable on that machine, so I ran both recipes directly.
 
 | Handwritten answer | Observed verdicts in order |
 | --- | --- |
@@ -87,8 +92,18 @@ All 21 cases passed. Make was unavailable on that machine, so I ran both recipes
 | [Contradiction](examples/contradiction.txt) | unsupported |
 | [Off topic](examples/off_topic.txt) | unsupported |
 
-The other 16 cases cover money, units, counts, business days, price assignments,
-and calendar dates. I also reran the CLI and function on a separate policy.
+The original suite includes 16 more cases covering money, counts, units, and dates.
+The studio suite adds 28 hand-labeled claims, one batch test, and six follow-up
+checks. [See the before and after verdicts](tests/studio/RESULTS.md). The labels
+were set before the first audit. These cases now serve as regression tests.
+
+Run the 28 claims together with
+
+```sh
+python -m grounding_checker --reference tests/studio/policy.txt --answer tests/studio/answer.txt
+```
+
+I also reran the CLI and function on a separate policy.
 Both matched the expected verdicts on all 10 claims, including swapped fees and
 an equivalent date. I checked empty inputs, missing files, multiple claims on
 one line, and repeatability. The omission check flagged four sentences for the
@@ -96,8 +111,10 @@ mixed answer and zero when the policy was compared with itself.
 
 ## Known limitations
 
-One sentence supplies all the evidence for a claim. The checker can miss paraphrases,
-accept an invented detail, and misread negation. Price matching can miss swaps
+The checker normally selects one sentence. It can join two positive sentences for
+a simple list when they share at least two words and together match all the content
+words, with no numeric facts. It can miss paraphrases, accept an invented detail,
+and misread negation. Value matching can miss swaps
 when several amounts share one phrase or the labels tie. Dates like `02/10/2027`
 are compared literally because month and day order depends on locale.
 See [three errors reproduced with the sample policy](LIMITATIONS.md).

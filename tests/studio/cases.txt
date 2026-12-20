@@ -1,0 +1,28 @@
+supported|Only trained members may reserve the recording booth.|Direct copy of the training requirement.
+unsupported|Untrained members may reserve the recording booth.|Only trained members qualify.
+unsupported|Members must return microphones after closing.|The deadline requires return before closing.
+unsupported|Members lend cameras to the studio.|The studio is the lender and members are the borrowers.
+supported|Members may borrow tripods.|Only the drone clause is negated.
+unsupported|Members may borrow drones.|The policy expressly prohibits drone loans.
+unsupported|Members may not borrow tripods but may borrow drones.|Both permissions are reversed.
+unsupported|The lighting kit includes both a stand and a clamp.|The policy explicitly excludes getting both.
+supported|The studio charges $18 for a stabilizer and $12 for a lens.|The two items are reordered with prices intact.
+partial|The studio charges $18 for a lens and $12 for a stabilizer.|Both prices are attached to the wrong items.
+partial|The insurance premium changes from $14 to $8 on March 5, 2028.|The date matches but the old and new prices trade places.
+partial|The library lends cameras for 7 days and projectors for 2 days.|The equipment is right but the loan periods are swapped.
+supported|Camera reservations open on 3 September 2028.|Same date in day-first order.
+supported|Camera reservations open on 2028-09-03.|Same date in year-first order.
+partial|Camera reservations open on September 4, 2028.|The opening date is one day late.
+supported|Camera reservations open on Sep 3, 2028.|Sep is an abbreviation for September.
+supported|The access code expires after 2 days.|Two days equals 48 hours here.
+partial|The access code expires after 48 minutes.|The duration uses the wrong unit.
+unsupported|Members may renew a loan more than 2 times.|The renewal limit explicitly rules this out.
+unsupported|Weekend pickup is free for everyone.|The free pickup benefit is restricted to students.
+supported|Students get free weekend pickup.|The policy grants this benefit to students.
+partial|The studio closes at 6 am on Fridays.|The day matches but the time is twelve hours off.
+supported|The studio supplies batteries and memory cards.|Two adjacent policy sentences jointly support both items.
+unsupported|We charge a fee for damaged packaging.|A direct contradiction of the fee waiver.
+supported|There is no fee for damaged packaging.|A paraphrase of the fee waiver.
+unsupported|The cafeteria serves hot lunches.|The policy gives no information about food.
+partial|The studio supplies rechargeable batteries.|Batteries are supplied but the type is unspecified.
+partial|The studio supplies memory cards overnight.|The item is confirmed but the delivery timing is invented.

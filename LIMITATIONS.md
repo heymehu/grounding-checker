@@ -5,10 +5,10 @@ two use `check(policy, answer)`. The third uses the optional omission check.
 
 ### An invented detail slips through
 
-> Refunds go back to the original payment method instantly.
+> Refunds go back to the original payment method worldwide.
 
 **Observed** — `supported`, with 6 of 7 content words matching.
-The policy specifies the destination but gives no processing time. I would mark
+The policy specifies the payment method but gives no geographic scope. I would mark
 this `partial`. One extra word can change the meaning while leaving overlap above 80%.
 
 ### A paraphrase loses its evidence

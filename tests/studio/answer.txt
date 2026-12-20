@@ -1,0 +1,28 @@
+Only trained members may reserve the recording booth.
+Untrained members may reserve the recording booth.
+Members must return microphones after closing.
+Members lend cameras to the studio.
+Members may borrow tripods.
+Members may borrow drones.
+Members may not borrow tripods but may borrow drones.
+The lighting kit includes both a stand and a clamp.
+The studio charges $18 for a stabilizer and $12 for a lens.
+The studio charges $18 for a lens and $12 for a stabilizer.
+The insurance premium changes from $14 to $8 on March 5, 2028.
+The library lends cameras for 7 days and projectors for 2 days.
+Camera reservations open on 3 September 2028.
+Camera reservations open on 2028-09-03.
+Camera reservations open on September 4, 2028.
+Camera reservations open on Sep 3, 2028.
+The access code expires after 2 days.
+The access code expires after 48 minutes.
+Members may renew a loan more than 2 times.
+Weekend pickup is free for everyone.
+Students get free weekend pickup.
+The studio closes at 6 am on Fridays.
+The studio supplies batteries and memory cards.
+We charge a fee for damaged packaging.
+There is no fee for damaged packaging.
+The cafeteria serves hot lunches.
+The studio supplies rechargeable batteries.
+The studio supplies memory cards overnight.
