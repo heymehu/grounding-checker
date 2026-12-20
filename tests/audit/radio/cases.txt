@@ -1,0 +1,24 @@
+supported|The presenter reads the news.
+unsupported|The presenter selects the music.
+supported|The station broadcasts interviews on Sunday.
+partial|The station broadcasts interviews on Wednesday.
+supported|The producer sends the script to the presenter.
+unsupported|The presenter sends the script to the producer.
+supported|The station charges $80 for a regional announcement.
+partial|The station charges $35 for a regional announcement.
+supported|Community groups can ask for their money back within 2 weeks of cancellation.
+partial|Community groups can request a refund within 4 weeks of cancellation.
+supported|The station offers a repeat broadcast with written permission.
+unsupported|The station offers a repeat broadcast.
+supported|The station doesn't broadcast political advertisements.
+unsupported|The station broadcasts political advertisements.
+supported|Listeners may enter the monthly contest once per household.
+partial|Listeners may enter the monthly contest once per listener.
+supported|The request line closes at 18:00.
+partial|The request line closes at 09:00.
+supported|The station provides transcripts for free.
+partial|The station provides transcripts for $4.
+supported|The station publishes playlists and program notes.
+partial|The station publishes playlists and listener addresses.
+supported|The archive retains recordings for 6 months after broadcast.
+unsupported|The archive retains recordings for 6 months before broadcast.

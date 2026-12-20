@@ -1,0 +1,22 @@
+supported|Volunteers water the trees.
+unsupported|Volunteers water the beds.
+supported|The garden sells mulch for $3.
+partial|The garden sells mulch for $8.
+supported|The coordinator gives the key to the caretaker.
+unsupported|The caretaker gives the key to the coordinator.
+supported|The seed kiosk closes at 16:15.
+partial|The seed kiosk closes at 6:30 am.
+supported|The garden provides tools for free.
+partial|The garden provides tools for $5.
+supported|Guests may enter the greenhouse with a member.
+unsupported|Guests may enter the greenhouse.
+supported|If they attend orientation, residents may reserve a plot.
+unsupported|Residents may reserve a plot.
+supported|The west gate is open on Sunday.
+unsupported|The west gate is open on Saturday.
+supported|The garden collects leaves on Tuesday.
+partial|The garden collects leaves on Friday.
+supported|Volunteers may use the shed.
+unsupported|Volunteers may use the pump.
+supported|The garden supplies spades and gloves.
+partial|The garden supplies gloves and boots.

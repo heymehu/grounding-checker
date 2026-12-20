@@ -1,24 +1,32 @@
-# Two errors I reproduced
+# Known limitations
 
-I ran these examples against [the sample policy](examples/policy.txt). The first
-uses `check(policy, answer)`. The second uses the optional omission check.
+I ran these additional probes against [the original refund policy](examples/policy.txt)
+with the final checker. They are separate from the five new policy datasets.
 
-### A paraphrase loses its evidence
+## A narrower restriction is generalized
 
-> Ask for your money back within 30 days of delivery.
+> We do not refund fees.
 
-**Observed** — `unsupported`, with 1 of 4 content words matching the selected
-evidence. The refund request window is correct. The checker treats the duration
-separately and misses the connection between “money back” and “refund”.
+**Observed** — `supported`. Both content words match the selected sentence,
+“We do not refund shipping fees.” The policy only rules out refunds for
+shipping fees. A reader could take the claim to cover every fee. The checker
+misses that dropping the modifier “shipping” changes the scope.
 
-### The omission check flags a fact that was present
+## A synonym is outside the dictionary
 
-```sh
-python -m grounding_checker --reference examples/policy.txt --answer examples/supported.txt --check-omissions
-```
+> Reimbursements go back to the original payment method.
 
-**Observed** — All three claims were supported, but the omission report listed
-three policy sentences. The answer only left out the payment method and
-the holiday exchange deadline. The refund sentence begins with “Customers” in
-the policy and “You” in the answer. The reverse check drops “You” as a stopword
-and counts only 3 of 4 policy words, even though the cap and window both match.
+**Observed** — `partial`. The checker reports that the evidence lacks
+“reimbursement”. In this context it conveys the same meaning as “refund”.
+The phrase dictionary covers “money back” but has limited vocabulary.
+
+## Spelled-out numbers lose the duration
+
+> You can request a refund within thirty days of delivery.
+
+**Observed** — `partial`. The policy gives 30 days. The quantity parser expects
+digits, so “thirty days” becomes two unmatched words.
+
+The checker can help a reviewer find claims to inspect. A supported verdict
+means the implemented checks found no conflict. It cannot establish that every
+possible reading of a claim follows from the policy.

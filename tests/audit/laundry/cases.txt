@@ -1,0 +1,26 @@
+supported|We collect linen on Monday and return linen on Thursday.
+partial|We collect linen on Thursday and return linen on Monday.
+supported|Members pay $11 for coats.
+partial|Members pay $6 for coats.
+supported|The laundry charges $7 per bag for delivery.
+partial|The laundry charges $4 per bag for delivery.
+supported|Customers can ask for their money back within 2 weeks of collection.
+partial|Customers can ask for their money back within 3 weeks of collection.
+supported|The driver hands the receipt to the customer.
+unsupported|The customer hands the receipt to the driver.
+supported|The customer signs the form.
+unsupported|The driver signs the form.
+supported|Express cleaning is available with a prepaid voucher.
+unsupported|Express cleaning is available.
+supported|Shirts are cleaned in 24 hours.
+partial|Shirts are cleaned in 3 days.
+supported|The laundry replaces buttons for free.
+partial|The laundry replaces buttons for $3.
+supported|The counter accepts cash.
+unsupported|The counter accepts checks.
+supported|The laundry offers pressing and stain removal.
+partial|The laundry offers stain removal and embroidery.
+supported|If a garment is lost, we issue store credit.
+unsupported|We issue store credit.
+supported|The shop closes at 20:00.
+partial|The shop closes at 7 am.

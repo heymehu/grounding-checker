@@ -1,99 +1,88 @@
 # Grounding checker
 
-This small Python tool checks an AI-written answer against an English support policy.
-It labels each answer sentence `supported`, `partial`, or `unsupported` and shows the closest evidence and a short reason.
-It runs offline using only the Python standard library.
-The examples use a fictional store policy.
+This offline Python checker compares an English answer with a support policy.
+It returns a verdict, evidence, and a short reason for each answer sentence.
+It breaks simple compound sentences into facts so that a price, condition, or deadline can be checked against the right action.
+All examples are fictional and the checker uses only the Python standard library.
 
-## Run the demo
+## Run it
 
-From the repository root, use Python 3.10 or newer.
+From the repository root with Python 3.10 or newer, run
 
 ```sh
 python -m grounding_checker --reference examples/policy.txt --answer examples/partial.txt
 ```
 
-With Make installed, `make demo` runs the same command. Use `make demo PYTHON=python3` if needed.
+With Make installed, `make demo` runs the same command. Both files are UTF-8.
+The first claim keeps the 30-day refund window but changes the cap from $50 to
+$80. It should be `partial`. The payment method claim should be `supported`.
 
-The first claim keeps the 30-day window but raises the cap from $50 to $80, so it gets
-`partial`. The second claim correctly says where the refund goes and gets `supported`.
+Add `--check-omissions` to treat every policy fact as required. A flag means the
+answer may omit, contradict, or incompletely describe that fact. The report
+can flag one missing clause even if the answer covers the rest of the sentence.
+It does not change the answer verdicts.
 
-Add `--check-omissions` to review missing information separately. This treats every
-policy sentence as required and runs the comparison in reverse. A flagged sentence
-may be absent, incomplete, contradicted, or simply phrased differently. These flags
-do not change the answer verdicts.
-
-## Use the function
+## Python API
 
 ```python
-from grounding_checker import check
+from grounding_checker import check, extract_facts, missing_facts
 
-results = check("We do not refund shipping fees.", "We refund shipping fees.")
-for result in results:
+policy = "The shop opens at 7 am and closes at 8 pm."
+answer = "The shop opens at 7 am."
+for result in check(policy, answer):
     print(result.claim, result.verdict, result.evidence, result.reason)
+
+for fact in extract_facts(policy):
+    print(fact.subject, fact.action, fact.values)
+print(missing_facts(policy, answer))  # ['the shop closes at 8 pm']
 ```
 
-`check(reference, answer)` accepts two strings and returns a list of `Result` objects
-in answer order. The CLI reads UTF-8 files. With no shared content words, the
-evidence string is empty and the table shows `(none)`.
+The extracted facts share the subject “the shop”. The first has action `open`
+and value `07:00`. The second has action `close` and value `20:00`. The
+checker preserves the original claim and evidence in each result. With no
+shared content words the evidence is empty and the CLI shows `(none)`.
 
-## How it decides
+## Decision rules
 
-1. Split on line breaks or sentence-ending punctuation followed by whitespace.
-   Ignore blank parts.
-2. Extract numbers, percentages, money, durations, dates, times, and common weights. Keep each
-   fact together so `30 days` cannot match `$30`. Normalize money such as `$50.00` to `$50`.
-   Treat `February 10, 2027`, `10 Feb. 2027`, and `2027-02-10` as the same date.
-   Compare whole minutes, hours, days, and weeks in equivalent units. Keep business
-   days separate. Treat `6:15 pm` as `18:15` and `5 kilograms` as `5 kg`. Count
-   repeated quantities so a claim cannot reuse one dimension for both sides.
-3. Keep a copy of the sentence for checking conditions, logical connectors, and
-   the order of events. Track negation across simple clauses separated by “but”,
-   a semicolon, a comma before a negative phrase, or “and” between some clauses
-   with their own verbs. For word matching, remove
-   stopwords, trim a few word endings, and count each remaining word once.
-4. Pick the policy sentence sharing the most content words. Break ties by matching
-   facts, then by fewer content words, then by coverage of earlier claim terms.
-   Document order breaks any remaining tie.
-5. Divide the number of shared words by the number of distinct content words in
-   the claim. Apply the first matching rule below.
+1. [Extract assertions](grounding_checker/extract.py) from each sentence. Record
+   the subject, action, object, negation, permission or obligation, values, and
+   conditions. For simple coordinated clauses, carry a shared subject or verb
+   into the next clause. Keep choices and shared conditions together.
+2. Normalize a small set of phrases such as “money back” and “refund”. Apply
+   stopword removal and light stemming for word matching. [Compare quantities](grounding_checker/facts.py)
+   in context. For example, 48 hours equals 2 days, and business days stay distinct.
+3. Select evidence by the number of shared content words. Break ties by matching
+   actions, quantities, fewer evidence words, and earlier claim terms. Document
+   order breaks any remaining tie. Match a fact to an action, participant, and
+   item before checking its values.
+4. [Judge the claim](grounding_checker/checker.py) using the unchanged 40% and
+   80% thresholds. Overlap measures the fraction of distinct claim words covered
+   by evidence. It is not a probability.
 
-| Condition | Verdict |
+| Verdict | Typical reasons |
 | --- | --- |
-| No shared words or less than 40% overlap | `unsupported` |
-| A rule detects conflicting roles, negation, logical connectors, conditions, or limits | `unsupported` |
-| A value belongs to a different item, a change runs backwards, or a fact is missing | `partial` |
-| Two matching policy sentences jointly cover a simple list | `supported` |
-| An item lacks evidence, a possibility becomes a promise or duty, or the claim adds unexplained content words | `partial` |
-| Overlap is at least 40% but below 80% | `partial` |
-| At least 80% overlap and all checks pass | `supported` |
+| `unsupported` | No evidence, below 40% overlap, or a detected contradiction such as a reversed role, missing prerequisite, or different negation. |
+| `partial` | Wrong value, unsupported detail, ambiguous evidence, unverified clause, a possibility presented as a promise, or 40% to under 80% overlap. |
+| `supported` | Strong coverage and no detected conflicts. Multiple sentences can supply evidence when the individual assertions pass. |
 
-The thresholds are named constants in [checker.py](grounding_checker/checker.py).
-The overlap fraction measures word coverage. Unmatched content words normally
-prevent full support, even at 80% or higher. The common verbs “get” and “receive”
-can pass that check. A daily schedule with named weekday exceptions can also
-support a specific day outside those exceptions.
-
-For lists of charges or durations, the checker splits the sentence at separators such as
-“and” or a comma. It pairs each value with nearby words and looks for a unique
-best match in the evidence. Reordering a $10 deposit and a $20 cleaning fee
-preserves both pairs. Swapping the prices changes the verdict to `partial`.
-For simple count limits the checker compares a specific quantity with the
-threshold. A rule for orders over 100 copies covers 101 copies and excludes 100.
+A role or quantity mismatch can prevent full support even at 100% overlap.
+If two equally ranked statements with matching terms and quantities disagree
+on negation, the result is `partial` and includes both.
 
 ## Tests and verification
 
-The only test dependency is pytest. If needed, install it with `python -m pip install pytest`.
-Run `make test` or use the command directly.
+Pytest is the only development dependency. Install it with `python -m pip install pytest`
+if needed. Run `make test` or
 
 ```sh
 python -m pytest -q
 ```
 
 I ran the Python commands on Windows with Python 3.12.10 and pytest 9.1.1.
-All 218 tests passed. Make was unavailable on that machine, so I ran both recipes directly.
+Make was unavailable. The original 218 tests passed separately. All 343 tests
+passed together, including 120 new policy claims and five API checks.
 
-| Handwritten answer | Observed verdicts in order |
+| Handwritten example | Observed verdicts in order |
 | --- | --- |
 | [Supported](examples/supported.txt) | supported, supported, supported |
 | [Unsupported](examples/unsupported.txt) | unsupported, unsupported |
@@ -101,57 +90,25 @@ All 218 tests passed. Make was unavailable on that machine, so I ran both recipe
 | [Contradiction](examples/contradiction.txt) | unsupported |
 | [Off topic](examples/off_topic.txt) | unsupported |
 
-The original suite includes 16 more cases covering money, counts, units, and dates.
-The studio suite adds 28 hand-labeled claims, one batch test, and six follow-up
-checks. [See the before and after verdicts](tests/studio/RESULTS.md). The labels
-were set before the first audit. These cases now serve as regression tests.
+The [structured fact audit](tests/audit/RESULTS.md) separates first runs from
+regression results. On the final untouched radio policy, the baseline approved
+4 of 12 altered claims. The final checker approved none and kept all 12 valid
+controls. These small challenge sets do not measure general performance.
 
-Run the 28 claims together with
-
-```sh
-python -m grounding_checker --reference tests/studio/policy.txt --answer tests/studio/answer.txt
-```
-
-The [ferry audit](tests/ferry/RESULTS.md) adds 25 pairs of valid and altered
-claims. The checker matched 29 of 50 labels before the changes and 50 afterward.
-False approvals fell from 17 to zero on these inputs. Run the same batch with
+Reproduce the radio run with
 
 ```sh
-python -m grounding_checker --reference tests/ferry/policy.txt --answer tests/ferry/answer.txt
+python -m grounding_checker --reference tests/audit/radio/policy.txt --answer tests/audit/radio/answer.txt
 ```
 
-The 54 [follow-up tests](tests/test_variations.py) cover 28 parcel cases, 24
-festival claims, and two batch tests for capitalization, whitespace, reference
-order, and exact policy statements. The festival cases passed on their first
-run. These results describe the tested inputs. They do not measure accuracy on
-arbitrary policies.
+I also checked the 10 earlier independent claims, empty inputs, a missing file,
+multiple claims on one line, and repeatability. Earlier reports cover the
+[studio](tests/studio/RESULTS.md), [ferry](tests/ferry/RESULTS.md), and
+[print shop](tests/print/RESULTS.md) cases.
 
-The [print shop audit](tests/print/RESULTS.md) adds 40 claims and 18 follow-up
-tests. It found 12 false approvals and three other label errors in the first
-40 claims. After the fixes all 40 matched the original labels. The previous
-160 tests also passed separately.
+## Known limitations and next step
 
-```sh
-python -m grounding_checker --reference tests/print/policy.txt --answer tests/print/answer.txt
-```
-
-I also reran the CLI and function on a separate policy.
-Both matched the expected verdicts on all 10 claims, including swapped fees and
-an equivalent date. I checked empty inputs, missing files, multiple claims on
-one line, and repeatability. The omission check flagged four sentences for the
-mixed answer and zero when the policy was compared with itself.
-
-## Known limitations
-
-The checker normally selects one sentence. It can join two positive sentences for
-a simple list when they start with the same two words, contain no numeric facts,
-and each part of the claim fits one sentence. It can miss paraphrases, accept an invented detail,
-and misread negation. Value matching can miss swaps
-when several amounts share one phrase or the labels tie. Dates like `02/10/2027`
-are compared literally because month and day order depends on locale.
-See [two errors reproduced with the sample policy](LIMITATIONS.md).
-
-## With more time
-
-I would split compound sentences into smaller claims so each part could have its
-own evidence. That would let a reviewer see which part of a long sentence needs a correction.
+The rules can miss a paraphrase, overgeneralize a statement, or attach a
+condition to the wrong item. See [three observed examples](LIMITATIONS.md).
+With more time I would add explicit scope checks for noun modifiers and test
+them against fresh examples where dropping a word changes eligibility.

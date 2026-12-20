@@ -1,0 +1,24 @@
+The presenter reads the news.
+The presenter selects the music.
+The station broadcasts interviews on Sunday.
+The station broadcasts interviews on Wednesday.
+The producer sends the script to the presenter.
+The presenter sends the script to the producer.
+The station charges $80 for a regional announcement.
+The station charges $35 for a regional announcement.
+Community groups can ask for their money back within 2 weeks of cancellation.
+Community groups can request a refund within 4 weeks of cancellation.
+The station offers a repeat broadcast with written permission.
+The station offers a repeat broadcast.
+The station doesn't broadcast political advertisements.
+The station broadcasts political advertisements.
+Listeners may enter the monthly contest once per household.
+Listeners may enter the monthly contest once per listener.
+The request line closes at 18:00.
+The request line closes at 09:00.
+The station provides transcripts for free.
+The station provides transcripts for $4.
+The station publishes playlists and program notes.
+The station publishes playlists and listener addresses.
+The archive retains recordings for 6 months after broadcast.
+The archive retains recordings for 6 months before broadcast.

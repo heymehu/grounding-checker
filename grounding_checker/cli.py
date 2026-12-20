@@ -5,7 +5,7 @@ from itertools import zip_longest
 from pathlib import Path
 from textwrap import wrap
 
-from .checker import Result, check
+from .checker import Result, check, missing_facts
 
 
 def print_table(results: list[Result]) -> None:
@@ -32,7 +32,7 @@ def main() -> None:
     parser.add_argument(
         "--check-omissions",
         action="store_true",
-        help="treat each policy sentence as required and flag gaps",
+        help="treat each policy fact as required and flag gaps",
     )
     args = parser.parse_args()
     try:
@@ -42,8 +42,7 @@ def main() -> None:
         parser.error(str(error))
     print_table(check(reference, answer))
     if args.check_omissions:
-        # Reverse the comparison to check coverage of the policy.
-        gaps = [r.claim for r in check(answer, reference) if r.verdict != "supported"]
-        print(f"\nMissing or incomplete policy sentences ({len(gaps)})")
+        gaps = missing_facts(reference, answer)
+        print(f"\nMissing or incomplete policy facts ({len(gaps)})")
         for sentence in gaps:
             print(f"- {sentence}")

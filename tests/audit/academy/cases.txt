@@ -1,0 +1,24 @@
+supported|The academy offers a $50 discount for tutors.
+partial|The academy offers a $30 discount for tutors.
+supported|Students can ask for their money back within 3 weeks of enrollment.
+partial|Students can ask for their money back within 4 weeks of enrollment.
+supported|The registrar signs the certificate.
+unsupported|The examiner signs the certificate.
+supported|The school issues invoices on Thursday.
+partial|The school issues invoices on Monday.
+supported|Private coaching costs $40.00 per hour.
+partial|Private coaching costs $40 per lesson.
+supported|The placement test is available in French or Spanish.
+unsupported|The placement test is available in Italian.
+supported|The speaking test ends at 11:00.
+partial|The speaking test ends at 10 am.
+supported|Evening classes require headphones and a workbook.
+unsupported|Evening classes require a workbook or headphones.
+supported|Students may change their class once with written approval.
+unsupported|Students may change their class once.
+supported|The school accepts applications until 12 Jun 2032.
+unsupported|The school accepts applications from 12 Jun 2032.
+supported|The registrar emails the timetable to the student.
+unsupported|The student emails the timetable to the registrar.
+supported|If the tutor is absent, the school may offer a second lesson.
+partial|The school will offer a second lesson if the tutor is absent.

@@ -1,0 +1,24 @@
+supported|The orchard packs pears on Saturday.
+partial|The orchard packs pears on Wednesday.
+supported|The weekly box costs $29 for a large box.
+partial|The weekly box costs $18 for a large box.
+supported|The grower sends the invoice to the buyer.
+unsupported|The buyer sends the invoice to the grower.
+supported|The buyer returns the crate to the grower.
+unsupported|The grower returns the crate to the buyer.
+supported|Subscribers can ask for their money back within 1 week of pickup.
+partial|Subscribers can ask for their money back within 1 week of shipping.
+supported|Extra herbs are available with a paid subscription.
+unsupported|Extra herbs are available.
+supported|The orchard delivers to homes.
+unsupported|The orchard delivers to offices.
+supported|The farm stall closes at 15:30.
+partial|The farm stall closes at 8:45 am.
+supported|The packing team sorts the fruit.
+unsupported|The delivery team sorts the fruit.
+supported|Orders of 13 boxes qualify for free delivery.
+unsupported|Orders of 12 boxes qualify for free delivery.
+supported|We replace damaged pears for free.
+partial|We replace damaged pears for $2.
+supported|If they notify the orchard before Friday, customers may skip a delivery.
+unsupported|Customers may skip a delivery if they notify the orchard after Friday.

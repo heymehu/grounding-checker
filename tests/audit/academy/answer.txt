@@ -1,0 +1,24 @@
+The academy offers a $50 discount for tutors.
+The academy offers a $30 discount for tutors.
+Students can ask for their money back within 3 weeks of enrollment.
+Students can ask for their money back within 4 weeks of enrollment.
+The registrar signs the certificate.
+The examiner signs the certificate.
+The school issues invoices on Thursday.
+The school issues invoices on Monday.
+Private coaching costs $40.00 per hour.
+Private coaching costs $40 per lesson.
+The placement test is available in French or Spanish.
+The placement test is available in Italian.
+The speaking test ends at 11:00.
+The speaking test ends at 10 am.
+Evening classes require headphones and a workbook.
+Evening classes require a workbook or headphones.
+Students may change their class once with written approval.
+Students may change their class once.
+The school accepts applications until 12 Jun 2032.
+The school accepts applications from 12 Jun 2032.
+The registrar emails the timetable to the student.
+The student emails the timetable to the registrar.
+If the tutor is absent, the school may offer a second lesson.
+The school will offer a second lesson if the tutor is absent.
