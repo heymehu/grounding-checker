@@ -45,10 +45,12 @@ evidence string is empty and the table shows `(none)`.
    fact together so `30 days` cannot match `$30`. Normalize money such as `$50.00` to `$50`.
    Treat `February 10, 2027`, `10 Feb. 2027`, and `2027-02-10` as the same date.
    Compare whole minutes, hours, days, and weeks in equivalent units. Keep business
-   days separate. Treat `6:15 pm` as `18:15` and `5 kilograms` as `5 kg`.
+   days separate. Treat `6:15 pm` as `18:15` and `5 kilograms` as `5 kg`. Count
+   repeated quantities so a claim cannot reuse one dimension for both sides.
 3. Keep a copy of the sentence for checking conditions, logical connectors, and
    the order of events. Track negation across simple clauses separated by “but”,
-   a semicolon, or a comma before a negative phrase. For word matching, remove
+   a semicolon, a comma before a negative phrase, or “and” between some clauses
+   with their own verbs. For word matching, remove
    stopwords, trim a few word endings, and count each remaining word once.
 4. Pick the policy sentence sharing the most content words. Break ties by matching
    facts, then by fewer content words, then by coverage of earlier claim terms.
@@ -62,7 +64,7 @@ evidence string is empty and the table shows `(none)`.
 | A rule detects conflicting roles, negation, logical connectors, conditions, or limits | `unsupported` |
 | A value belongs to a different item, a change runs backwards, or a fact is missing | `partial` |
 | Two matching policy sentences jointly cover a simple list | `supported` |
-| An item lacks evidence, a permission becomes a duty, or the claim adds unexplained content words | `partial` |
+| An item lacks evidence, a possibility becomes a promise or duty, or the claim adds unexplained content words | `partial` |
 | Overlap is at least 40% but below 80% | `partial` |
 | At least 80% overlap and all checks pass | `supported` |
 
@@ -76,6 +78,8 @@ For lists of charges or durations, the checker splits the sentence at separators
 “and” or a comma. It pairs each value with nearby words and looks for a unique
 best match in the evidence. Reordering a $10 deposit and a $20 cleaning fee
 preserves both pairs. Swapping the prices changes the verdict to `partial`.
+For simple count limits the checker compares a specific quantity with the
+threshold. A rule for orders over 100 copies covers 101 copies and excludes 100.
 
 ## Tests and verification
 
@@ -87,7 +91,7 @@ python -m pytest -q
 ```
 
 I ran the Python commands on Windows with Python 3.12.10 and pytest 9.1.1.
-All 160 tests passed. Make was unavailable on that machine, so I ran both recipes directly.
+All 218 tests passed. Make was unavailable on that machine, so I ran both recipes directly.
 
 | Handwritten answer | Observed verdicts in order |
 | --- | --- |
@@ -121,6 +125,15 @@ festival claims, and two batch tests for capitalization, whitespace, reference
 order, and exact policy statements. The festival cases passed on their first
 run. These results describe the tested inputs. They do not measure accuracy on
 arbitrary policies.
+
+The [print shop audit](tests/print/RESULTS.md) adds 40 claims and 18 follow-up
+tests. It found 12 false approvals and three other label errors in the first
+40 claims. After the fixes all 40 matched the original labels. The previous
+160 tests also passed separately.
+
+```sh
+python -m grounding_checker --reference tests/print/policy.txt --answer tests/print/answer.txt
+```
 
 I also reran the CLI and function on a separate policy.
 Both matched the expected verdicts on all 10 claims, including swapped fees and

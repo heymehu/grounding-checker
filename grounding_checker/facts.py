@@ -1,6 +1,7 @@
 """Recognize, compare, and label quantities independently of topic matching."""
 
 import re
+from decimal import Decimal
 
 MONTHS = (
     "january february march april may june july august september october november december"
@@ -10,6 +11,7 @@ MONTH = "(?:" + "|".join(MONTH_NUM) + ")"
 MINUTES = {"minute": 1, "hour": 60, "day": 1440, "week": 10080}
 NUMBER = r"\d+(?:,\d{3})*(?:\.\d+)?"
 MONEY = rf"[$£€]\s*{NUMBER}"
+PRICE = re.compile(rf"\bcosts?\s+({MONEY})")
 CLOCK = r"\b(?:\d{1,2}:[0-5]\d(?:\s*[ap]m)?|\d{1,2}\s*[ap]m)\b"
 UNITS = {"kilograms": "kg", "grams": "g", "pounds": "lb", "ounces": "oz"}
 # Match whole facts first so that $30 cannot stand in for 30 days.
@@ -65,6 +67,19 @@ def normalize(value: str) -> str:
         year = parts[2] + "-" if len(parts) == 3 else ""
         return f"{year}{MONTH_NUM[month]:02d}-{int(day):02d}"
     return value
+
+
+def within_limit(claim: str, evidence: str) -> bool | None:
+    """Check a specific quantity against a strict threshold with the same unit."""
+    bound = re.search(rf"\b(over|under|above|below) ({NUMBER}) ([a-z]+)\b", evidence)
+    if not bound:
+        return None
+    amount = re.search(rf"\bof ({NUMBER}) {bound[3]}\b", claim)
+    if not amount:
+        return None
+    limit = Decimal(bound[2].replace(",", ""))
+    value = Decimal(amount[1].replace(",", ""))
+    return value > limit if bound[1] in {"over", "above"} else value < limit
 
 
 def bindings(text: str) -> list[tuple[str, str]]:

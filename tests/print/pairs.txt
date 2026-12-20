@@ -1,0 +1,20 @@
+Nested requirements|A print order requires a manuscript and either a cover template or a cover file.|A print order requires a manuscript or either a cover file or a cover template.|unsupported|The manuscript is mandatory in addition to one cover option.
+Nested scope|A print order requires a manuscript and either a cover file or a cover template.|A print order requires either a manuscript or a cover file and a cover template.|unsupported|The alternatives no longer preserve the required manuscript and choice of cover.
+Approval roles|The author approves the designer's proof.|The designer approves the author's proof.|unsupported|The claim reverses the approver and the owner of the proof.
+Review roles|The editor reviews the author's notes.|The author reviews the editor's notes.|unsupported|The policy assigns the review to the editor.
+Possibility versus promise|Customers may receive a replacement for damaged books.|Customers will receive a replacement for damaged books.|partial|The policy allows a replacement but does not promise one.
+Deadline polarity|The print shop accepts corrections until noon on Monday.|The print shop accepts corrections from noon on Monday.|unsupported|The claim turns the closing boundary into a starting boundary.
+Trailing restriction|Proofs are available to premium members.|Proofs are available to members.|unsupported|The policy limits access to premium members.
+Strict boundary|Orders over 100 copies qualify for free shipping.|Orders of 100 copies qualify for free shipping.|unsupported|Exactly 100 is outside the strict lower bound.
+Percentages|The bulk discount is 5% for clubs and 15% for schools.|The bulk discount is 5% for schools and 15% for clubs.|partial|The rates belong to opposite groups.
+Shared billing unit|The print shop charges $1 per page for grayscale and $2 per page for color.|The print shop charges $1 per page for color and $2 per page for grayscale.|partial|The common per-page unit does not make the two rates interchangeable.
+Parallel price list|Softcover and hardcover samples cost $4 and $9 respectively.|Softcover and hardcover samples cost $9 and $4 respectively.|partial|Respectively ties each binding to its price by position.
+Materials|The print shop prints inserts on matte paper and covers on gloss paper.|The print shop prints covers on matte paper and inserts on gloss paper.|partial|The material assignments are swapped.
+Duration labels|Express orders take 5 days to ship and 2 days to print.|Express orders take 5 days to print and 2 days to ship.|partial|Printing and shipping durations are reversed.
+Time range|The printer accepts files from 09:00 to 17:00.|The printer accepts files from 5 pm to 9 am.|partial|The endpoints describe a different window.
+Excluded region|The print shop ships to every region except the islands.|The print shop ships to the islands.|unsupported|The islands are explicitly excluded.
+Two conditions|Orders can be cancelled only if the proof is pending and printing has not started.|Orders can be cancelled only if the proof is not pending and printing has started.|unsupported|The negation moves to the other prerequisite.
+Ownership|The publisher owns the artwork, while the author owns the text.|The publisher owns the text, while the author owns the artwork.|unsupported|Both ownership assignments change.
+Lower bound|The minimum order is 20 copies.|The maximum order is 20 copies.|unsupported|A lower bound does not establish an upper bound.
+Dimensions|Folded brochures measure 10 cm by 20 cm.|Folded brochures measure 10 cm by 10 cm.|partial|Only one of the two dimensions is correct.
+Ordinal selection|The first proof is free.|The second proof is free.|unsupported|The second proof costs $6.
