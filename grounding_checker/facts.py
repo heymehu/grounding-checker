@@ -14,6 +14,30 @@ MONEY = rf"[$£€]\s*{NUMBER}"
 PRICE = re.compile(rf"\bcosts?\s+({MONEY})")
 CLOCK = r"\b(?:\d{1,2}:[0-5]\d(?:\s*[ap]m)?|\d{1,2}\s*[ap]m)\b"
 UNITS = {"kilograms": "kg", "grams": "g", "pounds": "lb", "ounces": "oz"}
+DURATION = r"(?:business[ -]+)?(?:minute|hour|day|week|month|year)s?\b"
+SMALL = (
+    "zero one two three four five six seven eight nine ten eleven twelve "
+    "thirteen fourteen fifteen sixteen seventeen eighteen nineteen"
+).split()
+TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+NUMERALS = {word: n for n, word in enumerate(SMALL)}
+for tens, word in enumerate(TENS, 2):
+    NUMERALS[word] = tens * 10
+    for ones in range(1, 10):
+        NUMERALS[f"{word} {SMALL[ones]}"] = tens * 10 + ones
+WORD_DURATION = re.compile(
+    rf"\b({'|'.join(NUMERALS).replace(' ', '[ -]')})(?=[ -]+{DURATION})"
+)
+
+
+def digit_durations(text: str) -> str:
+    """Normalize zero through ninety-nine only when followed by a time unit."""
+    def digits(match):
+        return str(NUMERALS[match[1].replace("-", " ")])
+
+    return WORD_DURATION.sub(digits, text)
+
+
 # Match whole facts first so that $30 cannot stand in for 30 days.
 FACT = re.compile(
     rf"\b{MONTH}\.?\s+\d{{1,2}}(?:,?\s+\d{{4}})?\b"
@@ -22,7 +46,7 @@ FACT = re.compile(
     rf"|{CLOCK}"
     rf"|{MONEY}"
     rf"|{NUMBER}\s*(?:kilograms?|grams?|pounds?|ounces?|kg|g|lbs?|oz)\b"
-    rf"|{NUMBER}[\s-]+(?:business\s+)?(?:minute|hour|day|week|month|year)s?\b"
+    rf"|{NUMBER}[ -]+{DURATION}"
     rf"|{NUMBER}%?",
     re.IGNORECASE,
 )

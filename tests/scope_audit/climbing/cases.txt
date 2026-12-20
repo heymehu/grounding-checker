@@ -1,0 +1,18 @@
+supported|Certified instructors may borrow rescue ropes.
+unsupported|Instructors may borrow rescue ropes.
+unsupported|Certified instructors may borrow ropes.
+supported|We replace damaged helmets.
+unsupported|We replace helmets.
+supported|We do not accept paper passes.
+unsupported|We do not accept passes.
+supported|Day passes expire after 1 day.
+partial|Day passes expire after 12 hours.
+supported|We issue refunds within twenty-one days.
+partial|We issue refunds within two weeks.
+supported|The training room opens on 2028-03-04.
+partial|The training room opens on 2028-04-03.
+supported|Members must show a badge or a photo ID.
+unsupported|Members must show a badge and a photo ID.
+supported|The desk lends shoes to visitors.
+unsupported|Visitors lend shoes to the desk.
+unsupported|The gym has a sauna.

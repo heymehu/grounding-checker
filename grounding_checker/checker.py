@@ -42,6 +42,35 @@ def _align(fact: Fact, statement: Statement) -> Fact | None:
     return max(candidates, key=score)
 
 
+def _noun_phrase(text: str) -> list[str]:
+    """Put modifiers before the head, including 'fees for shipping'."""
+    text = FACT.sub(" ", text)  # Quantity mismatches are checked separately.
+    phrase = re.split(r"\b(?:from|to|on|of|at|with|within|in|by|if|when)\b", text)[0]
+    item, _, qualifier = phrase.partition(" for ")
+    skip = STOPWORDS | {"any", "all", "every", "only", "not", "no", "never"}
+    return [w for w in re.findall("[a-z]+", qualifier + " " + item) if w not in skip]
+
+
+def _broader_scope(fact: Fact, evidence: Fact) -> str:
+    # "Fees are not refunded" puts the affected item in the subject position.
+    if not fact.action or fact.action != evidence.action:
+        return ""
+    roles = (
+        (fact.subject, evidence.subject),
+        (fact.object or fact.subject, evidence.object or evidence.subject),
+    )
+    for stated, required in roles:
+        claim_item = _noun_phrase(stated)
+        policy_item = _noun_phrase(required)
+        if not claim_item or not policy_item or stem(claim_item[-1]) != stem(policy_item[-1]):
+            continue
+        claimed = set(map(stem, claim_item))
+        if claimed < set(map(stem, policy_item)):
+            omitted = [w for w in policy_item if stem(w) not in claimed]
+            return "The claim drops the restriction '" + " ".join(omitted) + "'."
+    return ""
+
+
 def _role_conflict(claim: Statement, best: Statement) -> str:
     days = claim.words & DAYS
     for fact in claim.facts:
@@ -52,6 +81,9 @@ def _role_conflict(claim: Statement, best: Statement) -> str:
             continue
         if fact.negated != match.negated and fact.action == match.action:
             return "Negation differs for the matched action."
+        scope = _broader_scope(fact, match)
+        if scope:
+            return scope
         actor, required = words(fact.subject), words(match.subject)
         # Shared head nouns can hide a switch between two different teams.
         if required and (actor - required) & best.words and required - actor:

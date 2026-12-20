@@ -1,0 +1,18 @@
+supported|We do not refund grooming fees.
+unsupported|We do not refund fees.
+unsupported|Fees are not refundable.
+unsupported|We refund grooming fees.
+supported|We accept sealed food containers.
+unsupported|We accept food containers.
+unsupported|We accept containers.
+supported|Dogs may enter the playroom with staff approval.
+unsupported|Dogs may enter the playroom.
+supported|Reimbursements go back to the original debit card.
+partial|Reimbursements go back to the original credit card.
+supported|The kennel closes at 9 pm.
+partial|The kennel closes at 6 am.
+supported|We review applications within fourteen business days.
+partial|We review applications within fourteen days.
+partial|We review applications within forty business days.
+supported|An overnight stay costs $65.
+partial|An overnight stay costs $56.

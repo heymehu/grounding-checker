@@ -48,13 +48,17 @@ shared content words the evidence is empty and the CLI shows `(none)`.
    the subject, action, object, negation, permission or obligation, values, and
    conditions. For simple coordinated clauses, carry a shared subject or verb
    into the next clause. Keep choices and shared conditions together.
-2. Normalize a small set of phrases such as “money back” and “refund”. Apply
+2. Treat “money back” and “reimbursement” as “refund” in this policy domain.
+   Convert English numbers from zero through ninety-nine next to duration
+   units, including “twenty-four hours” and “two business days”. Apply
    stopword removal and light stemming for word matching. [Compare quantities](grounding_checker/facts.py)
    in context. For example, 48 hours equals 2 days, and business days stay distinct.
 3. Select evidence by the number of shared content words. Break ties by matching
    actions, quantities, fewer evidence words, and earlier claim terms. Document
    order breaks any remaining tie. Match a fact to an action, participant, and
-   item before checking its values.
+   item before checking its values. For matching actions, compare the words
+   qualifying a subject or object. A rule about “shipping fees” or “fees for
+   shipping” cannot by itself establish a rule about all fees.
 4. [Judge the claim](grounding_checker/checker.py) using the unchanged 40% and
    80% thresholds. Overlap measures the fraction of distinct claim words covered
    by evidence. It is not a probability.
@@ -79,8 +83,14 @@ python -m pytest -q
 ```
 
 I ran the Python commands on Windows with Python 3.12.10 and pytest 9.1.1.
-Make was unavailable. The original 218 tests passed separately. All 343 tests
-passed together, including 120 new policy claims and five API checks.
+Make was unavailable. The previous 343 tests passed separately. The full
+suite passed all 446 tests with warnings treated as errors. The additions
+include 31 targeted tests and 72 claims across four new fictional policies.
+
+The [scope audit](tests/scope_audit/RESULTS.md) compares the same 72 claims
+before and after the fixes. False approvals fell from 17 to 0 among 41
+altered claims. Correct approvals rose from 24 to 31 among 31 valid claims.
+The three original examples are tracked separately in the report.
 
 | Handwritten example | Observed verdicts in order |
 | --- | --- |
@@ -109,6 +119,6 @@ multiple claims on one line, and repeatability. Earlier reports cover the
 ## Known limitations and next step
 
 The rules can miss a paraphrase, overgeneralize a statement, or attach a
-condition to the wrong item. See [three observed examples](LIMITATIONS.md).
-With more time I would add explicit scope checks for noun modifiers and test
-them against fresh examples where dropping a word changes eligibility.
+condition to the wrong item. See [observed examples](LIMITATIONS.md).
+With more time I would test more ways of describing who receives a refund,
+especially when the recipient becomes the subject of a paraphrase.

@@ -4,7 +4,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 
-from .facts import FACT, MONTH, PRICE, bindings, normalize
+from .facts import FACT, MONTH, PRICE, bindings, digit_durations, normalize
 
 STOPWORDS = set("""
     a an the and or but of on to for with at by from in within up
@@ -21,10 +21,11 @@ CONDITION = re.compile(
 CLAUSE = re.compile(r"\s*(?:,\s*while |; |\bbut\b(?!\s+never)|\band\b|,(?= not ))\s*")
 MODAL = re.compile(r"\b(can|may|might|could|must|will|shall)\b")
 ALIASES = {
+    r"\breimbursement(s?)\b": r"refund\1",
     r"\bask for\b": "request",
     r"\b(?:(?:your|their|my) )?money back\b": "refund",
     r"\b(?:at no charge|free of charge|for free)\b": "free",
-    r"\bnon[- ]refundable\b": "not refunded",
+    r"\b(?:non[- ]?|not )refundable\b": "not refunded",
     r"\b(?:purchasers|buyers)\b": "customers",
     r"\b(?:booking|bookings)\b": "reservation",
 }
@@ -135,7 +136,7 @@ def _parse(plain):
 
 
 def analyze(text):
-    plain = " ".join(text.lower().split())
+    plain = digit_durations(" ".join(text.lower().split()))
     for pattern, replacement in ALIASES.items():
         plain = re.sub(pattern, replacement, plain)
     facts = tuple(_parse(plain))

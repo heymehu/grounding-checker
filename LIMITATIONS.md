@@ -1,32 +1,29 @@
-# Known limitations
+# Limits of the current rules
 
-I ran these additional probes against [the original refund policy](examples/policy.txt)
-with the final checker. They are separate from the five new policy datasets.
+The three errors from the previous note now have [regression tests](tests/test_scope.py).
+The [audit](tests/scope_audit/RESULTS.md) records both verdicts for each claim.
+The checker now rejects the general claim about all fees, recognizes
+“reimbursements” in this domain, and reads “thirty days” as 30 days.
 
-## A narrower restriction is generalized
+## Additional probes
 
-> We do not refund fees.
+I ran these separately against [the shop policy](examples/policy.txt) with
+the revised checker. They are outside the four scored policy sets.
 
-**Observed** — `supported`. Both content words match the selected sentence,
-“We do not refund shipping fees.” The policy only rules out refunds for
-shipping fees. A reader could take the claim to cover every fee. The checker
-misses that dropping the modifier “shipping” changes the scope.
+| Claim | Observed verdict | Why a reviewer may disagree |
+| --- | --- | --- |
+| The original payment method receives the refund. | unsupported | The policy says refunds go back to the original payment method. The parser treats the new subject as a different participant. |
+| Support replies to emails within two working days. | partial | The time parser knows “business days”. A reader may intend “working days” to mean the same thing. |
+| You can request a refund within thirty calendar days of delivery. | partial | The policy says “30 days”. The checker leaves “calendar days” unresolved, even when the writer uses that phrase to clarify ordinary days. |
 
-## A synonym is outside the dictionary
+## Where to be careful
 
-> Reimbursements go back to the original payment method.
+The scope check compares simple phrases attached to the same action.
+It cannot resolve arbitrary nested clauses or references across sentences.
+Treating reimbursement as a refund assumes a shop-like policy. An employer's
+expense reimbursement could have a different meaning. Spelled-out duration
+support covers English numbers from zero through ninety-nine and a limited
+list of units. The checker does not convert an unspecified month to 30 days.
 
-**Observed** — `partial`. The checker reports that the evidence lacks
-“reimbursement”. In this context it conveys the same meaning as “refund”.
-The phrase dictionary covers “money back” but has limited vocabulary.
-
-## Spelled-out numbers lose the duration
-
-> You can request a refund within thirty days of delivery.
-
-**Observed** — `partial`. The policy gives 30 days. The quantity parser expects
-digits, so “thirty days” becomes two unmatched words.
-
-The checker can help a reviewer find claims to inspect. A supported verdict
-means the implemented checks found no conflict. It cannot establish that every
-possible reading of a claim follows from the policy.
+A supported verdict means the implemented rules found no conflict. These
+small, hand-labeled examples cannot establish accuracy on future policies.

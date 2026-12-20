@@ -1,0 +1,18 @@
+supported|We do not refund narration headset fees.
+unsupported|We do not refund fees.
+unsupported|We do not refund headset fees.
+supported|We accept digital tickets.
+unsupported|We accept tickets.
+supported|School groups can reserve morning shows.
+unsupported|Groups can reserve morning shows.
+unsupported|School groups can reserve shows.
+supported|We send refunds within 2 days.
+partial|We send refunds within forty-nine hours.
+supported|The dome closes at 19:00.
+partial|The dome closes at 10 am.
+supported|Visitors may enter the control room with staff permission.
+unsupported|Visitors may enter the control room.
+supported|The winter program starts on 2028-12-09.
+partial|The winter program starts on December 9, 2029.
+supported|Star charts cost $3.
+partial|Star charts cost $6.
