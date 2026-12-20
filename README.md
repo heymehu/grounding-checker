@@ -7,9 +7,11 @@ All examples are fictional and the checker uses only the Python standard library
 
 ## Run it
 
-From the repository root with Python 3.10 or newer, run
+Clone the repository and run the demo with Python 3.10 or newer.
 
 ```sh
+git clone https://github.com/heymehu/grounding-checker.git
+cd grounding-checker
 python -m grounding_checker --reference examples/policy.txt --answer examples/partial.txt
 ```
 
