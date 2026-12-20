@@ -1,0 +1,91 @@
+"""Recognize, compare, and label quantities independently of topic matching."""
+
+import re
+
+MONTHS = (
+    "january february march april may june july august september october november december"
+).split()
+MONTH_NUM = {name: i for i, month in enumerate(MONTHS, 1) for name in (month, month[:3])}
+MONTH = "(?:" + "|".join(MONTH_NUM) + ")"
+MINUTES = {"minute": 1, "hour": 60, "day": 1440, "week": 10080}
+NUMBER = r"\d+(?:,\d{3})*(?:\.\d+)?"
+MONEY = rf"[$£€]\s*{NUMBER}"
+CLOCK = r"\b(?:\d{1,2}:[0-5]\d(?:\s*[ap]m)?|\d{1,2}\s*[ap]m)\b"
+UNITS = {"kilograms": "kg", "grams": "g", "pounds": "lb", "ounces": "oz"}
+# Match whole facts first so that $30 cannot stand in for 30 days.
+FACT = re.compile(
+    rf"\b{MONTH}\.?\s+\d{{1,2}}(?:,?\s+\d{{4}})?\b"
+    rf"|\b\d{{1,2}}\s+{MONTH}(?:\.?\s+\d{{4}})?\b"
+    r"|\b\d{1,4}[-/]\d{1,2}[-/]\d{1,4}\b"
+    rf"|{CLOCK}"
+    rf"|{MONEY}"
+    rf"|{NUMBER}\s*(?:kilograms?|grams?|pounds?|ounces?|kg|g|lbs?|oz)\b"
+    rf"|{NUMBER}[\s-]+(?:business\s+)?(?:minute|hour|day|week|month|year)s?\b"
+    rf"|{NUMBER}%?",
+    re.IGNORECASE,
+)
+
+
+def normalize(value: str) -> str:
+    value = re.sub(r"\s+", " ", value)
+    if value[0] in "$£€":
+        amount = value[1:].strip().replace(",", "")
+        if "." in amount:
+            amount = amount.rstrip("0").rstrip(".")
+        return value[0] + amount
+    if re.fullmatch(CLOCK, value):
+        hour, _, minute = value.rstrip("apm ").partition(":")
+        h = int(hour)
+        if value.endswith("m") and 1 <= h <= 12:
+            h = h % 12 + (12 if value.endswith("pm") else 0)
+        return f"{h:02}:{minute or '00'}"
+    measure = re.fullmatch(rf"({NUMBER})\s*([a-z]+)", value)
+    if measure:
+        unit = measure[2].removesuffix("s")
+        short = UNITS.get(unit + "s", unit)
+        if short in UNITS.values():
+            return f"{measure[1]} {short}"
+    # Keep ambiguous numeric dates literal. Year-first dates have a clear order.
+    if re.fullmatch(r"\d{4}[-/]\d{1,2}[-/]\d{1,2}", value):
+        year, month, day = re.split(r"[-/]", value)
+        return f"{year}-{int(month):02d}-{int(day):02d}"
+    # Express whole elapsed durations in the largest exact unit.
+    duration = re.fullmatch(r"(\d{1,12})[ -](minute|hour|day|week)s?", value)
+    if duration:
+        minutes = int(duration[1]) * MINUTES[duration[2]]
+        for unit, size in reversed(MINUTES.items()):
+            if minutes % size == 0:
+                count = minutes // size
+                return f"{count} {unit}" + ("" if count == 1 else "s")
+    parts = value.replace(",", "").replace(".", "").split()
+    if len(parts) >= 2 and (parts[0] in MONTH_NUM or parts[1] in MONTH_NUM):
+        month, day = parts[:2]
+        if day in MONTH_NUM:
+            month, day = day, month
+        year = parts[2] + "-" if len(parts) == 3 else ""
+        return f"{year}{MONTH_NUM[month]:02d}-{int(day):02d}"
+    return value
+
+
+def bindings(text: str) -> list[tuple[str, str]]:
+    """Keep values attached to list items and the endpoints of a change."""
+    bindings = []
+    for item in re.split(r"\b(?:and|or|plus)\b|[;&]|,(?!\s*\d)", text.lower()):
+        matches = list(FACT.finditer(item))
+        if len(matches) == 1:
+            match = matches[0]
+            before = item[:match.start()].strip()
+            # In "lends cameras for 2 days", use the noun just before "for".
+            if before.endswith(" for"):
+                before = before[:-4].split()[-1]
+            after = item[match.end():].strip(" .!?")
+            label = after or before
+            if label:
+                bindings.append((match.group(), label))
+        elif len(matches) >= 2:
+            first, second = matches[:2]
+            between = item[first.end():second.start()].strip()
+            if item[:first.start()].rstrip().endswith("from") and between == "to":
+                bindings.append((first.group(), "starting value"))
+                bindings.append((second.group(), "ending value"))
+    return bindings

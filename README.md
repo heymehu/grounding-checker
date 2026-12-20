@@ -41,31 +41,36 @@ evidence string is empty and the table shows `(none)`.
 
 1. Split on line breaks or sentence-ending punctuation followed by whitespace.
    Ignore blank parts.
-2. Extract numbers, percentages, currency amounts, durations, and dates. Keep each
+2. Extract numbers, percentages, money, durations, dates, times, and common weights. Keep each
    fact together so `30 days` cannot match `$30`. Normalize money such as `$50.00` to `$50`.
    Treat `February 10, 2027`, `10 Feb. 2027`, and `2027-02-10` as the same date.
    Compare whole minutes, hours, days, and weeks in equivalent units. Keep business
-   days separate.
-3. Track negation across simple clauses separated by “but” or a semicolon.
-   Remove stopwords and trim a few word endings.
-   Count each remaining word once.
+   days separate. Treat `6:15 pm` as `18:15` and `5 kilograms` as `5 kg`.
+3. Keep a copy of the sentence for checking conditions, logical connectors, and
+   the order of events. Track negation across simple clauses separated by “but”,
+   a semicolon, or a comma before a negative phrase. For word matching, remove
+   stopwords, trim a few word endings, and count each remaining word once.
 4. Pick the policy sentence sharing the most content words. Break ties by matching
-   facts, then by fewer content words, then by document order.
+   facts, then by fewer content words, then by coverage of earlier claim terms.
+   Document order breaks any remaining tie.
 5. Divide the number of shared words by the number of distinct content words in
    the claim. Apply the first matching rule below.
 
 | Condition | Verdict |
 | --- | --- |
 | No shared words or less than 40% overlap | `unsupported` |
-| A rule detects a contradiction in negation, roles, timing, eligibility, or a limit | `unsupported` |
+| A rule detects conflicting roles, negation, logical connectors, conditions, or limits | `unsupported` |
 | A value belongs to a different item, a change runs backwards, or a fact is missing | `partial` |
 | Two matching policy sentences jointly cover a simple list | `supported` |
-| A list lacks evidence or the claim adds a flagged qualifier such as “overnight” | `partial` |
+| An item lacks evidence, a permission becomes a duty, or the claim adds unexplained content words | `partial` |
 | Overlap is at least 40% but below 80% | `partial` |
 | At least 80% overlap and all checks pass | `supported` |
 
 The thresholds are named constants in [checker.py](grounding_checker/checker.py).
-They are simple heuristics. The overlap fraction measures word coverage.
+The overlap fraction measures word coverage. Unmatched content words normally
+prevent full support, even at 80% or higher. The common verbs “get” and “receive”
+can pass that check. A daily schedule with named weekday exceptions can also
+support a specific day outside those exceptions.
 
 For lists of charges or durations, the checker splits the sentence at separators such as
 “and” or a comma. It pairs each value with nearby words and looks for a unique
@@ -82,7 +87,7 @@ python -m pytest -q
 ```
 
 I ran the Python commands on Windows with Python 3.12.10 and pytest 9.1.1.
-All 56 tests passed. Make was unavailable on that machine, so I ran both recipes directly.
+All 160 tests passed. Make was unavailable on that machine, so I ran both recipes directly.
 
 | Handwritten answer | Observed verdicts in order |
 | --- | --- |
@@ -103,6 +108,20 @@ Run the 28 claims together with
 python -m grounding_checker --reference tests/studio/policy.txt --answer tests/studio/answer.txt
 ```
 
+The [ferry audit](tests/ferry/RESULTS.md) adds 25 pairs of valid and altered
+claims. The checker matched 29 of 50 labels before the changes and 50 afterward.
+False approvals fell from 17 to zero on these inputs. Run the same batch with
+
+```sh
+python -m grounding_checker --reference tests/ferry/policy.txt --answer tests/ferry/answer.txt
+```
+
+The 54 [follow-up tests](tests/test_variations.py) cover 28 parcel cases, 24
+festival claims, and two batch tests for capitalization, whitespace, reference
+order, and exact policy statements. The festival cases passed on their first
+run. These results describe the tested inputs. They do not measure accuracy on
+arbitrary policies.
+
 I also reran the CLI and function on a separate policy.
 Both matched the expected verdicts on all 10 claims, including swapped fees and
 an equivalent date. I checked empty inputs, missing files, multiple claims on
@@ -112,12 +131,12 @@ mixed answer and zero when the policy was compared with itself.
 ## Known limitations
 
 The checker normally selects one sentence. It can join two positive sentences for
-a simple list when they share at least two words and together match all the content
-words, with no numeric facts. It can miss paraphrases, accept an invented detail,
+a simple list when they start with the same two words, contain no numeric facts,
+and each part of the claim fits one sentence. It can miss paraphrases, accept an invented detail,
 and misread negation. Value matching can miss swaps
 when several amounts share one phrase or the labels tie. Dates like `02/10/2027`
 are compared literally because month and day order depends on locale.
-See [three errors reproduced with the sample policy](LIMITATIONS.md).
+See [two errors reproduced with the sample policy](LIMITATIONS.md).
 
 ## With more time
 

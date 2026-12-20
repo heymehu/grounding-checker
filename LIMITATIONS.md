@@ -1,15 +1,7 @@
-# Three errors I reproduced
+# Two errors I reproduced
 
 I ran these examples against [the sample policy](examples/policy.txt). The first
-two use `check(policy, answer)`. The third uses the optional omission check.
-
-### An invented detail slips through
-
-> Refunds go back to the original payment method worldwide.
-
-**Observed** — `supported`, with 6 of 7 content words matching.
-The policy specifies the payment method but gives no geographic scope. I would mark
-this `partial`. One extra word can change the meaning while leaving overlap above 80%.
+uses `check(policy, answer)`. The second uses the optional omission check.
 
 ### A paraphrase loses its evidence
 

@@ -1,0 +1,24 @@
+supported|The gallery opens at 10:30 and closes at 18:15.
+partial|The gallery opens at 10:15 am and closes at 6:30 pm.
+supported|Admission costs $4.00 for students and $9 for adults.
+partial|Admission costs $9 for students and $4 for adults.
+supported|Visitors must present a wristband and a badge.
+unsupported|Visitors must present a badge or a wristband.
+supported|The workshop runs on Thursday.
+unsupported|The workshop runs on Tuesday.
+supported|Accredited photographers may enter the press area.
+unsupported|Photographers may enter the press area.
+supported|The organizer pays the artist a $60.00 travel allowance.
+unsupported|The artist pays the organizer a $60 travel allowance.
+supported|We serve tea in the hall and lunch in the garden.
+partial|We serve tea in the garden and lunch in the hall.
+supported|The east entrance accepts badges.
+unsupported|The east entrance accepts receipts.
+supported|If the organizer postpones the show, guests can exchange passes.
+unsupported|Guests can exchange passes.
+supported|Costumes are optional for the evening recital.
+unsupported|Costumes are required for the evening recital.
+supported|Sales open on 1 Aug 2031 and close on 30 Aug 2031.
+partial|Sales open on 30 Aug 2031 and close on 1 Aug 2031.
+supported|Visitors may carry bags weighing up to 5 kg.
+partial|Visitors may carry bags weighing up to 5 lb.

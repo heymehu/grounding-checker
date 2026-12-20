@@ -1,0 +1,25 @@
+Required documents|Passengers must show photo identification and a boarding pass at check-in.|Passengers must show a boarding pass or photo identification at check-in.|unsupported|Both documents are mandatory. Offering a choice waives one requirement.
+Exception|The island shuttle runs every day except Wednesday.|The island shuttle runs every day.|unsupported|Wednesday is expressly excluded.
+Adult supervision|Children may enter the observation deck when accompanied by an adult.|Children may enter the observation deck alone.|unsupported|Children need an adult on the deck.
+Stop order|The express ferry calls at Harbor Point before Gull Island.|The express ferry calls at Gull Island before Harbor Point.|unsupported|The ports trade places while the word before stays fixed.
+Clock times|The last ferry departs at 8:15 pm and arrives at 9:45 pm.|The last ferry departs at 8:45 pm and arrives at 9:15 pm.|partial|The hours stay the same but the minutes have traded places.
+Optional service|Bicycle reservations are optional for weekday sailings.|Bicycle reservations are mandatory for weekday sailings.|unsupported|The reservation is optional.
+Eligibility|Cabin ticket holders may use the quiet lounge.|All ticket holders may use the quiet lounge.|unsupported|Access is limited to cabin ticket holders.
+Local negation|The ticket desk accepts paper tickets.|The ticket desk accepts digital tickets, not paper tickets.|unsupported|The two ticket types have opposite acceptance rules.
+Upper bound|Each passenger may bring up to 2 carry-on bags per crossing.|Each passenger must bring at least 2 carry-on bags per crossing.|unsupported|A maximum allowance does not impose a minimum requirement.
+Billing basis|The return ticket costs $36.00 per passenger.|The return ticket costs $36 per group.|partial|The amount is correct but the billing unit is wrong.
+Meal assignment|The family fare includes dinner for adults and breakfast for children.|The family fare includes dinner for children and breakfast for adults.|partial|The correct meals are assigned to the wrong age groups.
+Booking dates|The ticket office opens on 6 Apr 2030 and closes on 9 Sep 2030.|The ticket office opens on September 9, 2030 and closes on April 6, 2030.|partial|The opening and closing dates are swapped.
+Payer|The operator pays the passenger a $25 credit for a cancelled crossing.|The passenger pays the operator a $25 credit for a cancelled crossing.|unsupported|The operator owes the passenger the credit.
+Deadline origin|Passengers must request a meal voucher within 1 day of departure.|Passengers must request a meal voucher within 24 hours of arrival.|partial|The duration is correct but departure starts the clock.
+Permission versus obligation|Staff may change a seat assignment at the passenger's request.|Staff must change a seat assignment at the passenger's request.|partial|The policy grants discretion. It makes no promise to fulfill every request.
+Conflicting nearby evidence|Economy tickets include a window seat.|Economy tickets include a window seat and priority boarding.|partial|A separate sentence expressly excludes priority boarding.
+Joining unrelated conditions|The ferry carries bicycles on weekday sailings.|The ferry carries bicycles on weekend sailings.|unsupported|The policy mentions weekend carriage only for kayaks. It does not establish weekend bicycle carriage.
+Pier direction|The outbound sailing leaves from North Pier and returns to South Pier.|The outbound sailing leaves from South Pier and returns to North Pier.|unsupported|Both pier assignments are reversed.
+Exchange condition|Passengers can exchange tickets once if the operator cancels the crossing.|Passengers can exchange tickets once if the passenger cancels the crossing.|unsupported|The exchange right is stated for operator cancellations only. Passenger cancellation rights are unestablished.
+Opposite status|The booking office is closed on Sundays.|The booking office is open on Sundays.|unsupported|The office is closed that day.
+Weight unit|The daily baggage allowance is 12 kilograms per passenger.|The daily baggage allowance is 12 pounds per passenger.|partial|The number matches but the weight unit changes.
+Deadline direction|The standby list closes 30 minutes before departure.|The standby list closes 30 minutes after departure.|unsupported|The deadline is before departure.
+Direct negation|We don't accept expired travel passes.|We accept expired travel passes.|unsupported|The policy rejects expired passes.
+Spurious combined evidence|The terminal sells maps in English and guides in French.|The terminal sells maps in French and guides in English.|partial|Both products exist but neither language assignment is supported.
+Price assignment|The cabin upgrade fee is $8 for children and $20 for adults.|The cabin upgrade fee is $20 for children and $8 for adults.|partial|The upgrade fees are assigned to the wrong age groups.
