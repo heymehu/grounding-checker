@@ -5,6 +5,11 @@ cover the store closing time, the 120-day pass and the $120 locker total.
 
 ## Assumptions
 
+- The deadline check uses the first recognized cutoff on each matched action.
+  It handles common phrases with “until”, “within”, “before” and “by”.
+  It can miss nested deadlines or a condition stated in a separate sentence.
+  Omitting a routine response estimate such as “we reply within two days”
+  need not change whether a claim about the service is supported.
 - Pronouns are linked locally. The checker looks for a single subject in
   the previous sentence. It uses word endings to estimate singular or plural.
   Irregular plurals, competing objects, and changes of topic can confuse it.

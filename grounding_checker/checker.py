@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from .extract import DAYS, STOPWORDS, Fact, Statement, analyze, sentences, stem, words
-from .facts import FACT, NUMBER, PRICE, normalize, within_limit
+from .facts import DURATION, FACT, NUMBER, PRICE, normalize, within_limit
 from .pricing import billing_key, monthly_total
 
 SUPPORTED_OVERLAP = 0.80
@@ -18,6 +18,7 @@ OPPOSITES = (
     ("minimum", "maximum"),
 )
 CHOICES = re.compile(r"\b(?:available|offered|provided) (?:in|as) ([a-z]+)(?: or ([a-z]+))?\b")
+DEADLINE = re.compile(rf"\b(?:{NUMBER}[ -]+{DURATION} )?(until|within|by|before) ")
 
 
 @dataclass(frozen=True)
@@ -46,7 +47,7 @@ def _align(fact: Fact, statement: Statement) -> Fact | None:
 def _noun_phrase(text: str) -> list[str]:
     """Put modifiers before the head, including 'fees for shipping'."""
     text = FACT.sub(" ", text)  # Quantity mismatches are checked separately.
-    phrase = re.split(r"\b(?:from|to|on|of|at|with|within|in|by|if|when)\b", text)[0]
+    phrase = re.split(r"\b(?:from|to|on|of|at|with|within|until|before|in|by|if|when)\b", text)[0]
     item, _, qualifier = phrase.partition(" for ")
     skip = STOPWORDS | {"any", "all", "every", "only", "not", "no", "never", "per"}
     return [w for w in re.findall("[a-z]+", qualifier + " " + item) if w not in skip]
@@ -106,6 +107,35 @@ def _role_conflict(claim: Statement, best: Statement) -> str:
     return ""
 
 
+def _deadline(fact: Fact) -> str:
+    """Find an eligibility cutoff on this action, excluding delivery estimates."""
+    for marker in DEADLINE.finditer(fact.text):
+        tail = fact.text[marker.end():]
+        value = FACT.match(tail)
+        first = tail.partition(" ")[0].rstrip(",.!?")
+        if marker[1] == "by" and first not in DAYS | {"noon", "midnight"}:
+            # Dates and times normalize to forms like 2032-06-12 or 17:00.
+            if not value or not re.fullmatch(r"(?:\d{4}-)?\d\d-\d\d|\d\d:\d\d", normalize(value[0])):
+                continue  # e.g. "cancel by phone" or "10 cm by 20 cm"
+        if marker[1] == "within":
+            if not value or not re.fullmatch(rf"{NUMBER}[ -]+{DURATION}", value[0]):
+                continue
+            if not fact.modal and fact.action in {"reply", "review", "deliver", "send", "receive"}:
+                continue
+        # Start after any date so a comma in "June 12, 2032" stays intact.
+        end = marker.end() + (value.end() if value else 0)
+        anchor = re.split(r"[,;]|\b(?:if|when|unless|except|and|but)\b", fact.text[end:], 1)[0]
+        return (fact.text[marker.start():end] + anchor).strip(" .!?")
+    return ""
+
+
+def _deadline_key(text: str):
+    """Keep the boundary, normalized times and event, even for equivalent units."""
+    marker = DEADLINE.match(text)
+    values = tuple(normalize(v) for v in FACT.findall(text))
+    return marker[1] if marker else "", values, words(FACT.sub(" ", text))
+
+
 def _value_conflict(claim: Statement, best: Statement) -> str:
     for fact in claim.facts:
         match = _align(fact, best)
@@ -115,6 +145,9 @@ def _value_conflict(claim: Statement, best: Statement) -> str:
             return "Permission does not imply a promise or duty."
         if match.modal in {"may", "might", "could"} and not fact.modal and match.action == fact.action:
             return "The policy only describes a possibility."
+        cutoff = _deadline(match)
+        if cutoff and _deadline_key(cutoff) != _deadline_key(_deadline(fact)):
+            return f"The claim omits or changes the deadline '{cutoff}'."
         day = words(fact.object) & DAYS
         if day and not day <= words(match.object) and day <= best.words and len(best.facts) > 1:
             return "The day belongs to a different service or item."

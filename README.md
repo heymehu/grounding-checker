@@ -83,6 +83,10 @@ shared content words the evidence is empty and the CLI shows `(none)`.
 | `supported` | Strong coverage and no detected conflicts. Multiple sentences can supply evidence when the individual assertions pass. |
 
 A role or quantity mismatch can prevent full support even at 100% overlap.
+The checker also looks for eligibility deadlines on the matched action.
+For example, “Guests can cancel free of charge” is `partial` when the policy
+requires cancellation at least 48 hours before arrival. The reason cites
+the missing cutoff. This check runs even without `--check-omissions`.
 If two equally ranked statements with matching terms and quantities disagree
 on negation, the result is `partial` and includes both.
 
@@ -96,9 +100,15 @@ python -m pytest -q
 ```
 
 I ran the Python commands on Windows with Python 3.12.10 and pytest 9.1.1.
-Make was unavailable. The previous 560 tests passed separately. All 718
-tests passed with warnings treated as errors. The 158 new tests include
-68 targeted checks and 90 claims across five new fictional policies.
+Make was unavailable. All 718 previous tests passed separately. The full
+suite passed 755 tests with warnings treated as errors, including 22 new
+deadline checks and the 15 [hotel cases](tests/hotel/RESULTS.md). The
+hotel review scored full support versus either other verdict. The fix
+improved that score from 14/15 to 15/15.
+
+```sh
+python -m grounding_checker --reference tests/hotel/policy.txt --answer tests/hotel/answer.txt
+```
 
 The [context and pricing audit](tests/inference/RESULTS.md) records the
 first run, the missed monthly price, and the subsequent fix. On the first

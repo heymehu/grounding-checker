@@ -1,0 +1,15 @@
+supported|Guests can cancel free of charge until 48 hours before arrival.
+not_supported|Guests can cancel free of charge.
+not_supported|Guests can cancel free of charge until 24 hours before arrival.
+supported|Breakfast costs $12 per guest.
+not_supported|Breakfast costs $12 per room.
+supported|The hotel provides airport transfers for premium guests.
+not_supported|The hotel provides airport transfers for guests.
+supported|The front desk closes at 22:00.
+not_supported|The front desk closes at 7 am.
+not_supported|The hotel accepts pets.
+supported|Refunds take five working days.
+not_supported|Refunds take five calendar days.
+not_supported|The hotel offers complimentary valet parking.
+supported|The hotel does not accept pets.
+not_supported|Guests can cancel free of charge until 48 hours after arrival.
