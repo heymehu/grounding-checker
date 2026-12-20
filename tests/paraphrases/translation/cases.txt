@@ -1,0 +1,18 @@
+supported|Editors check transcripts within two business days.
+partial|Editors check transcripts within 48 hours.
+partial|Editors check transcripts within 2 days.
+supported|We deliver certified translations within ten days.
+partial|We deliver certified translations within ten working days.
+unsupported|We deliver translations within 10 days.
+supported|The project wallet may receive refunds.
+partial|The project wallet will receive refunds.
+partial|The project wallet receives refunds.
+unsupported|Refunds may go to the wallet.
+unsupported|We do not refund fees.
+supported|We review corrections on working days.
+supported|Standard service costs $15.
+partial|Rush service costs $15.
+supported|Clients can request revisions within seven calendar days after delivery.
+unsupported|Clients can request revisions within seven calendar days before delivery.
+unsupported|Clients send transcripts to editors.
+unsupported|The lobby has a coffee machine.

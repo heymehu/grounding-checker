@@ -28,7 +28,16 @@ ALIASES = {
     r"\b(?:non[- ]?|not )refundable\b": "not refunded",
     r"\b(?:purchasers|buyers)\b": "customers",
     r"\b(?:booking|bookings)\b": "reservation",
+    r"\bgets? (?=(?:(?:a|the|your) )?refunds?\b)": "receive ",
 }
+# Align a stated refund destination with the recipient of that same refund.
+# Keep polarity, modals, conditions and deadlines in the normalized assertion.
+REFUND_ROUTE = re.compile(
+    r"^(?:the |a |your )?refunds? "
+    r"(?P<aux>(?:(?:may|can|might|could|will|must|shall|do|does|never|not) )*)"
+    r"(?:(?:go|goes)(?: back)?|(?:are|is|be) (?P<negative>not )?(?:sent|returned|credited)) to "
+    r"(?P<recipient>(?:[a-z-]+ ){0,5}?(?:payment method|card|account|wallet))\b"
+)
 # Explicit action stems keep plural nouns from being interpreted as verbs.
 ACTION = re.compile(
     r"\b(accept|allow|approve|assign|borrow|cancel|change|charge|check|clean|close|"
@@ -139,6 +148,7 @@ def analyze(text):
     plain = digit_durations(" ".join(text.lower().split()))
     for pattern, replacement in ALIASES.items():
         plain = re.sub(pattern, replacement, plain)
+    plain = REFUND_ROUTE.sub(r"\g<recipient> \g<aux>\g<negative>receive refunds", plain)
     facts = tuple(_parse(plain))
     quantities = Counter(normalize(m[0]) for m in FACT.finditer(plain))
     terms = words(FACT.sub(" ", plain))

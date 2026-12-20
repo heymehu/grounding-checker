@@ -26,16 +26,24 @@ for tens, word in enumerate(TENS, 2):
     for ones in range(1, 10):
         NUMERALS[f"{word} {SMALL[ones]}"] = tens * 10 + ones
 WORD_DURATION = re.compile(
-    rf"\b({'|'.join(NUMERALS).replace(' ', '[ -]')})(?=[ -]+{DURATION})"
+    rf"\b({'|'.join(NUMERALS).replace(' ', '[ -]')})(?=[ -]+(?:{DURATION}|calendar[ -]days?\b))"
 )
 
 
 def digit_durations(text: str) -> str:
-    """Normalize zero through ninety-nine only when followed by a time unit."""
+    """Normalize day types before parsing words from zero through ninety-nine."""
     def digits(match):
         return str(NUMERALS[match[1].replace("-", " ")])
 
-    return WORD_DURATION.sub(digits, text)
+    def counted_days(match):
+        number = match[1]
+        unit = "business day" if match[2] == "business" else "day"
+        return f"{number} {unit}" + ("" if number == "1" else "s")
+
+    text = re.sub(r"\b(?:working[ -]|work[ -]?|business[ -])day(s?)\b", r"business day\1", text)
+    text = WORD_DURATION.sub(digits, text)
+    # Keep unquantified phrases such as "each calendar day" intact.
+    return re.sub(rf"\b({NUMBER})[ -](business|calendar)[ -]days?\b", counted_days, text)
 
 
 # Match whole facts first so that $30 cannot stand in for 30 days.

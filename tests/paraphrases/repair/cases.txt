@@ -1,0 +1,18 @@
+supported|Technicians review repair requests within three working days.
+supported|Technicians review repair requests within 3 workdays.
+partial|Technicians review repair requests within 3 calendar days.
+partial|Technicians review repair requests within four working days.
+supported|Customers can collect repaired watches within fourteen calendar days of notification.
+supported|Customers can collect repaired watches within 2 weeks of notification.
+partial|Customers can collect repaired watches within fourteen business days of notification.
+supported|The original debit card receives the reimbursement.
+supported|Refunds are credited to the original debit card.
+unsupported|The debit card receives the refund.
+partial|The original credit card receives the refund.
+unsupported|The original debit card does not receive the refund.
+unsupported|We do not refund fees.
+supported|The repair desk closes at 18:00.
+partial|The repair desk closes at 9 am.
+partial|Battery service costs $12.
+supported|We replace cracked straps with customer approval.
+unsupported|We replace cracked straps.

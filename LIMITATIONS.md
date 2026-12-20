@@ -1,29 +1,26 @@
 # Limits of the current rules
 
-The three errors from the previous note now have [regression tests](tests/test_scope.py).
-The [audit](tests/scope_audit/RESULTS.md) records both verdicts for each claim.
-The checker now rejects the general claim about all fees, recognizes
-“reimbursements” in this domain, and reads “thirty days” as 30 days.
+The three previously documented paraphrases now pass. The [audit](tests/paraphrases/RESULTS.md)
+shows the original evidence and both verdicts. The [regression tests](tests/test_paraphrases.py)
+also cover incorrect day types, omitted conditions, negation, and changes to the refund recipient.
+
+## Assumptions to check when using a new policy
+
+- Working days, workdays and business days share a meaning. Counted calendar
+  days are ordinary elapsed days. An organization may define these terms
+  differently. The checker cannot calculate deadlines from holiday calendars.
+- The refund rule covers simple destinations such as a payment method, card,
+  account or wallet. It assumes that a reimbursement is a refund in this
+  context. It cannot reliably resolve complex instructions with multiple payees.
+- A supported verdict means the rules found no conflict. The hand-labeled
+  audit covers a small set of English policies.
 
 ## Additional probes
 
-I ran these separately against [the shop policy](examples/policy.txt) with
-the revised checker. They are outside the four scored policy sets.
+I ran these separately from the scored audit. All three returned partial.
 
-| Claim | Observed verdict | Why a reviewer may disagree |
+| Reference | Claim | What happened |
 | --- | --- | --- |
-| The original payment method receives the refund. | unsupported | The policy says refunds go back to the original payment method. The parser treats the new subject as a different participant. |
-| Support replies to emails within two working days. | partial | The time parser knows “business days”. A reader may intend “working days” to mean the same thing. |
-| You can request a refund within thirty calendar days of delivery. | partial | The policy says “30 days”. The checker leaves “calendar days” unresolved, even when the writer uses that phrase to clarify ordinary days. |
-
-## Where to be careful
-
-The scope check compares simple phrases attached to the same action.
-It cannot resolve arbitrary nested clauses or references across sentences.
-Treating reimbursement as a refund assumes a shop-like policy. An employer's
-expense reimbursement could have a different meaning. Spelled-out duration
-support covers English numbers from zero through ninety-nine and a limited
-list of units. The checker does not convert an unspecified month to 30 days.
-
-A supported verdict means the implemented rules found no conflict. These
-small, hand-labeled examples cannot establish accuracy on future policies.
+| The store opens at 9 am. It closes at 6 pm. | The store closes at 6 pm. | The checker found the closing time but did not connect “it” to the store. |
+| Passes expire after 120 days. | Passes expire after one hundred and twenty days. | The written-number parser covers zero through ninety-nine. It read only the final twenty days. |
+| A locker costs $10 per month. | A locker costs $120 for twelve months. | The checker compares stated amounts. It does not multiply the rate or assume that a year has no discounts or additional fees. |

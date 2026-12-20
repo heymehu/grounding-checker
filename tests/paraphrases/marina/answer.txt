@@ -1,0 +1,18 @@
+The registered bank account receives refunds if the berth is cancelled.
+The registered bank account receives refunds.
+The bank account receives refunds if the berth is cancelled.
+Refunds go to the registered bank account if the berth is renewed.
+The marina wallet does not receive refunds.
+The marina wallet receives refunds.
+Refunds go to the marina wallet.
+Staff review launch permits within one working day.
+Staff review launch permits within 24 hours.
+Dock passes expire after three weeks.
+Dock passes expire after twenty-one working days.
+We accept inspection forms.
+The marina office closes at 17:00.
+The marina office opens at 5 pm.
+Owners must show a permit and a license.
+We refund key deposits.
+We refund fuel fees.
+We do not refund deposits.

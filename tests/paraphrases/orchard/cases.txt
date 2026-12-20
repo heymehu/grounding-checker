@@ -1,0 +1,18 @@
+supported|The orchard reviews picking permits within 5 business days.
+partial|The orchard reviews picking permits within five calendar days.
+partial|The orchard reviews picking permits within seven working days.
+supported|Season passes expire after four weeks.
+supported|Season passes expire after twenty-eight days.
+partial|Season passes expire after twenty-eight workdays.
+supported|Refunds go to the family account within two calendar days.
+supported|Reimbursements are returned to the family account within 48 hours.
+partial|Refunds go to the family account within two business days.
+unsupported|Refunds go to the account within 48 hours.
+supported|We issue entry badges within one business day.
+supported|We mail maps within seventy-two hours.
+partial|We issue entry badges within three calendar days.
+partial|We mail maps within one business day.
+unsupported|Children may enter the greenhouse.
+supported|The pear harvest starts on 2029-09-06.
+partial|The pear harvest starts on 2029-06-09.
+unsupported|We accept baskets.

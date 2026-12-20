@@ -49,8 +49,12 @@ shared content words the evidence is empty and the CLI shows `(none)`.
    conditions. For simple coordinated clauses, carry a shared subject or verb
    into the next clause. Keep choices and shared conditions together.
 2. Treat “money back” and “reimbursement” as “refund” in this policy domain.
+   Compare “refunds go to the original card” with “the original card receives
+   refunds” using the same recipient. Preserve negation, conditions and
+   qualifiers such as “original”. Treat “may” as a possibility.
    Convert English numbers from zero through ninety-nine next to duration
-   units, including “twenty-four hours” and “two business days”. Apply
+   units. Treat working days and workdays as business days, and counted
+   calendar days as elapsed days. Apply
    stopword removal and light stemming for word matching. [Compare quantities](grounding_checker/facts.py)
    in context. For example, 48 hours equals 2 days, and business days stay distinct.
 3. Select evidence by the number of shared content words. Break ties by matching
@@ -83,11 +87,20 @@ python -m pytest -q
 ```
 
 I ran the Python commands on Windows with Python 3.12.10 and pytest 9.1.1.
-Make was unavailable. The previous 343 tests passed separately. The full
-suite passed all 446 tests with warnings treated as errors. The additions
-include 31 targeted tests and 72 claims across four new fictional policies.
+Make was unavailable. The previous 446 tests passed separately. All 560
+tests passed with warnings treated as errors. The 114 new tests include
+42 targeted checks and 72 claims across four new fictional policies.
 
-The [scope audit](tests/scope_audit/RESULTS.md) compares the same 72 claims
+The [paraphrase audit](tests/paraphrases/RESULTS.md) records the first run
+against the frozen checker. Correct verdicts rose from 46/72 to 72/72.
+It accepted all 28 valid claims and falsely approved none of 44 altered or
+unrelated claims. Run the original three paraphrases with
+
+```sh
+python -m grounding_checker --reference examples/policy.txt --answer tests/paraphrases/documented/answer.txt
+```
+
+The earlier [scope audit](tests/scope_audit/RESULTS.md) compares 72 other claims
 before and after the fixes. False approvals fell from 17 to 0 among 41
 altered claims. Correct approvals rose from 24 to 31 among 31 valid claims.
 The three original examples are tracked separately in the report.
@@ -120,5 +133,5 @@ multiple claims on one line, and repeatability. Earlier reports cover the
 
 The rules can miss a paraphrase, overgeneralize a statement, or attach a
 condition to the wrong item. See [observed examples](LIMITATIONS.md).
-With more time I would test more ways of describing who receives a refund,
-especially when the recipient becomes the subject of a paraphrase.
+With more time I would test whether the checker can resolve simple references
+like “it” across consecutive sentences without mixing up entities.

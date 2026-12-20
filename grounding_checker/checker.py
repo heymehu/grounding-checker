@@ -112,6 +112,8 @@ def _value_conflict(claim: Statement, best: Statement) -> str:
             continue
         if match.modal in {"may", "might", "can", "could"} and fact.modal in {"must", "will", "shall"}:
             return "Permission does not imply a promise or duty."
+        if match.modal in {"may", "might", "could"} and not fact.modal and match.action == fact.action:
+            return "The policy only describes a possibility."
         day = words(fact.object) & DAYS
         if day and not day <= words(match.object) and day <= best.words and len(best.facts) > 1:
             return "The day belongs to a different service or item."

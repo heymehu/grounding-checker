@@ -1,0 +1,3 @@
+supported|The original payment method receives the refund.
+supported|Support replies to emails within two working days.
+supported|You can request a refund within thirty calendar days of delivery.
