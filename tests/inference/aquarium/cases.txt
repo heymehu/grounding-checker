@@ -1,0 +1,18 @@
+supported|The reef gallery closes at 16:00.
+supported|The tide pool closes at 5 pm.
+partial|The reef gallery closes at 5 pm.
+partial|The tide pool closes at 4 pm.
+supported|Visitor badges expire after 105 days.
+supported|Visitor badges expire after 15 weeks.
+partial|Visitor badges expire after 5 days.
+partial|Visitor badges expire after 105 business days.
+supported|An aquarium membership costs $19 per month.
+partial|An aquarium membership costs $228 for 12 months.
+partial|An aquarium membership costs $19 per year.
+supported|Staff review group requests within four business days.
+partial|Staff review group requests within four calendar days.
+supported|Each tour accepts one hundred and ten visitors.
+partial|Each tour accepts one hundred visitors.
+supported|The summer exhibit starts on 2029-06-12.
+partial|The summer exhibit starts on December 6, 2029.
+unsupported|The restaurant offers vegan pizza.

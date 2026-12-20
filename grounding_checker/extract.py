@@ -4,7 +4,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 
-from .facts import FACT, MONTH, PRICE, bindings, digit_durations, normalize
+from .facts import FACT, MONTH, PRICE, bindings, normalize, normalize_numbers
 
 STOPWORDS = set("""
     a an the and or but of on to for with at by from in within up
@@ -86,6 +86,11 @@ class Statement:
     facts: tuple[Fact, ...]
     labels: list[tuple[str, set[str]]]
     negated: set[str]
+    context: str = ""
+
+    @property
+    def evidence(self):
+        return f"{self.context} {self.text}" if self.context else self.text
 
 
 def _parts(plain):
@@ -145,7 +150,7 @@ def _parse(plain):
 
 
 def analyze(text):
-    plain = digit_durations(" ".join(text.lower().split()))
+    plain = normalize_numbers(" ".join(text.lower().split()))
     for pattern, replacement in ALIASES.items():
         plain = re.sub(pattern, replacement, plain)
     plain = REFUND_ROUTE.sub(r"\g<recipient> \g<aux>\g<negative>receive refunds", plain)
@@ -166,10 +171,42 @@ def analyze(text):
                      [(v, words(label)) for v, label in bindings(plain)], negative - positive)
 
 
+def _antecedent(previous: Statement, pronoun: str) -> str:
+    """Use a single local subject, declining a competing object or clause."""
+    if len(previous.facts) != 1:
+        return ""
+    fact, = previous.facts
+    subject = fact.subject
+    if not words(subject) or fact.conditions or re.search(r"\b(and|or|with|of)\b", subject):
+        return ""
+    modifiers = {"after", "before", "per", "month", "monthly", "noon", "midnight"}
+    other = words(FACT.sub(" ", fact.object)) - DAYS - modifiers
+    if other or not re.fullmatch(r"[a-z -]+", subject):
+        return ""
+    plural = subject.endswith("s") and not subject.endswith(("ss", "us", "is"))
+    return subject if plural == (pronoun in {"they", "their"}) else ""
+
+
 def sentences(text):
     protected = re.sub(rf"\b({MONTH})\.(?=[ \t]+\d)", r"\1\0", text, flags=re.I)
     parts = re.split(r"(?<=[.!?])\s+|[\r\n]+", protected)
-    return [analyze(p.replace("\0", ".").strip()) for p in parts if p.strip()]
+    statements = []
+    for part in parts:
+        original = part.replace("\0", ".").strip()
+        if not original:
+            continue
+        pronoun = re.match(r"(?i)(it|its|they|their)\b", original)
+        if pronoun and statements:
+            previous = statements[-1]
+            subject = _antecedent(previous, pronoun[1].lower())
+            if subject:
+                resolved = analyze(subject + original[pronoun.end():])
+                resolved.text = original
+                resolved.context = previous.evidence
+                statements.append(resolved)
+                continue
+        statements.append(analyze(original))
+    return statements
 
 
 def extract_facts(text: str) -> list[Fact]:

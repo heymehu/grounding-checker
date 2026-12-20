@@ -1,0 +1,3 @@
+The store opens at 9 am. It closes at 6 pm.
+Passes expire after 120 days.
+A locker costs $10 per month.

@@ -6,6 +6,7 @@ from typing import Literal
 
 from .extract import DAYS, STOPWORDS, Fact, Statement, analyze, sentences, stem, words
 from .facts import FACT, NUMBER, PRICE, normalize, within_limit
+from .pricing import billing_key, monthly_total
 
 SUPPORTED_OVERLAP = 0.80
 PARTIAL_OVERLAP = 0.40
@@ -47,7 +48,7 @@ def _noun_phrase(text: str) -> list[str]:
     text = FACT.sub(" ", text)  # Quantity mismatches are checked separately.
     phrase = re.split(r"\b(?:from|to|on|of|at|with|within|in|by|if|when)\b", text)[0]
     item, _, qualifier = phrase.partition(" for ")
-    skip = STOPWORDS | {"any", "all", "every", "only", "not", "no", "never"}
+    skip = STOPWORDS | {"any", "all", "every", "only", "not", "no", "never", "per"}
     return [w for w in re.findall("[a-z]+", qualifier + " " + item) if w not in skip]
 
 
@@ -221,10 +222,12 @@ def _match(claim: Statement, policy: list[Statement]) -> Result:
     ordered = [stem(w) for w in re.findall(r"[a-z]+", claim.plain) if w not in STOPWORDS]
     # A generic "is" must not outweigh a specific subject or quantity.
     actions = {f.action for f in claim.facts if f.action and f.action != "be"}
+    billing = billing_key(claim) if "cost" in actions else None
 
     def rank(sentence: Statement):
         # Earlier claim terms often identify the subject. Use them to break ties.
         return (
+            billing is not None and billing_key(sentence) == billing,
             len(claim.words & sentence.words),
             len(actions.intersection(f.action for f in sentence.facts)),
             len(claim.quantities & sentence.quantities),
@@ -243,42 +246,49 @@ def _match(claim: Statement, policy: list[Statement]) -> Result:
     overlap = shared / len(claim.words)
     coverage = f"{shared}/{len(claim.words)} content words match."
     if overlap < PARTIAL_OVERLAP:
-        return Result(claim.text, "unsupported", best.text, "Weak overlap. " + coverage)
+        return Result(claim.text, "unsupported", best.evidence, "Weak overlap. " + coverage)
     for other in policy:
         if (other.words == best.words and other.quantities == best.quantities
                 and other.negated != best.negated and rank(other) == rank(best)):
-            evidence = best.text + " " + other.text
+            evidence = best.evidence + " " + other.evidence
             return Result(claim.text, "partial", evidence, "The policy gives conflicting statements.")
+    if any(re.match(r"^(it|its|they|their)\b", s.plain) for s in (claim, best)):
+        return Result(claim.text, "partial", best.evidence, "The pronoun has no clear subject.")
+    # Check a complete price and period before treating a zero total as "free".
+    calculation = monthly_total(claim, best, policy)
+    if calculation:
+        verdict, reason = calculation
+        return Result(claim.text, verdict, best.evidence, reason)
     contradiction = _contradiction(claim, best)
     if contradiction:
-        return Result(claim.text, "unsupported", best.text, contradiction)
+        return Result(claim.text, "unsupported", best.evidence, contradiction)
 
     conflict = _value_conflict(claim, best)
     if conflict:
-        return Result(claim.text, "partial", best.text, conflict)
+        return Result(claim.text, "partial", best.evidence, conflict)
     limit = within_limit(claim.plain, best.plain)
     if limit is False:
-        return Result(claim.text, "unsupported", best.text, "The quantity is outside the stated limit.")
+        return Result(claim.text, "unsupported", best.evidence, "The quantity is outside the stated limit.")
     missing = sorted(claim.quantities - best.quantities)
     if limit and claim.quantities.total() == 1:
         missing = []  # A qualifying quantity need not equal the threshold.
     if missing:
         if best.quantities[missing[0]]:
             reason = f"The claim repeats {missing[0]} more times than the evidence does."
-            return Result(claim.text, "partial", best.text, reason)
+            return Result(claim.text, "partial", best.evidence, reason)
         reason = "Evidence lacks " + ", ".join(missing) + "."
         matched = sorted(claim.quantities & best.quantities)
         if matched:
             reason += " Matched " + ", ".join(matched) + "."
-        return Result(claim.text, "partial", best.text, reason)
+        return Result(claim.text, "partial", best.evidence, reason)
     extra = claim.words - covered
     if extra - {"get", "receive"}:
         reason = "Evidence lacks " + ", ".join(sorted(extra)) + "."
-        return Result(claim.text, "partial", best.text, reason)
+        return Result(claim.text, "partial", best.evidence, reason)
     if overlap < SUPPORTED_OVERLAP:
-        return Result(claim.text, "partial", best.text, coverage)
+        return Result(claim.text, "partial", best.evidence, coverage)
     reason = "The quantity meets the stated limit." if limit else coverage
-    return Result(claim.text, "supported", best.text, reason)
+    return Result(claim.text, "supported", best.evidence, reason)
 
 
 def _judge(claim: Statement, policy: list[Statement]) -> Result:

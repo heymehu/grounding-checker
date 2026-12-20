@@ -1,0 +1,7 @@
+The pottery workshop opens at 8 am. It closes at 7 pm.
+A clay shelf costs $8.50 per month.
+A tool cabinet costs $14 per month.
+Firing credits expire after 180 days.
+The kiln holds 125 tiles.
+Visitors may enter the glazing room with instructor approval.
+We accept sealed clay bags.

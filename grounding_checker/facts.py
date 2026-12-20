@@ -25,23 +25,41 @@ for tens, word in enumerate(TENS, 2):
     NUMERALS[word] = tens * 10
     for ones in range(1, 10):
         NUMERALS[f"{word} {SMALL[ones]}"] = tens * 10 + ones
-WORD_DURATION = re.compile(
-    rf"\b({'|'.join(NUMERALS).replace(' ', '[ -]')})(?=[ -]+(?:{DURATION}|calendar[ -]days?\b))"
+PAIR = "(?:" + "|".join(reversed(NUMERALS)).replace(" ", "[ -]") + ")"
+HUNDREDS = rf"(?:{'|'.join(SMALL[1:10])}) hundred(?: (?:and )?{PAIR})?"
+GROUP = rf"(?:{HUNDREDS}|{PAIR})"
+THOUSANDS = rf"{GROUP} thousand(?: (?:and )?{GROUP})?"
+MILLIONS = rf"{GROUP} million(?: (?:and )?(?:{THOUSANDS}|{GROUP}))?"
+WRITTEN = re.compile(
+    rf"\b({MILLIONS}|{THOUSANDS}|{HUNDREDS}|{PAIR}(?=[ -]+(?:{DURATION}|calendar[ -]days?\b|dollars?\b|euros?\b)))"
+    r"\b(?: (dollars?|euros?)\b)?"
 )
+SCALES = {"thousand": 1000, "million": 1000000}
 
 
-def digit_durations(text: str) -> str:
-    """Normalize day types before parsing words from zero through ninety-nine."""
+def normalize_numbers(text: str) -> str:
+    """Read whole English quantities before splitting clauses on 'and'."""
     def digits(match):
-        return str(NUMERALS[match[1].replace("-", " ")])
+        total = group = 0
+        for word in match[1].replace("-", " ").split():
+            if word in SCALES:
+                total += group * SCALES[word]
+                group = 0
+            elif word == "hundred":
+                group *= 100
+            elif word != "and":
+                group += NUMERALS[word]
+        currency = "" if not match[2] else ("$" if match[2].startswith("dollar") else "€")
+        return currency + str(total + group)
 
     def counted_days(match):
         number = match[1]
         unit = "business day" if match[2] == "business" else "day"
         return f"{number} {unit}" + ("" if number == "1" else "s")
 
+    text = re.sub(r"\ba (?=(?:hundred|thousand|million)\b)", "one ", text)
     text = re.sub(r"\b(?:working[ -]|work[ -]?|business[ -])day(s?)\b", r"business day\1", text)
-    text = WORD_DURATION.sub(digits, text)
+    text = WRITTEN.sub(digits, text)
     # Keep unquantified phrases such as "each calendar day" intact.
     return re.sub(rf"\b({NUMBER})[ -](business|calendar)[ -]days?\b", counted_days, text)
 
@@ -62,6 +80,8 @@ FACT = re.compile(
 
 def normalize(value: str) -> str:
     value = re.sub(r"\s+", " ", value)
+    if value[0].isdigit():
+        value = re.sub(r"(?<=\d),(?=\d{3}\b)", "", value)
     if value[0] in "$£€":
         amount = value[1:].strip().replace(",", "")
         if "." in amount:

@@ -1,0 +1,18 @@
+The reading room does not open on Sunday.
+The reading room opens on Sunday.
+The reading room opens on Monday.
+Archive cards expire after three hundred and sixty-five days.
+Archive cards expire after three hundred fifty-six days.
+Archive cards expire after sixty-five days.
+A digitization plan costs $153 for a year.
+A digitization plan costs $306 for two years.
+A digitization plan costs $150 for twelve months.
+A digitization plan costs $12.75 for six months.
+The archive accepts 1,250 pages.
+The archive accepts 250 pages.
+The archive accepts one thousand five hundred and twenty pages.
+Couriers deliver scans within two working days.
+Couriers deliver scans within two days.
+We do not accept manuscripts.
+The catalog upgrade costs two hundred and forty dollars.
+The catalog upgrade costs two hundred and fourteen dollars.

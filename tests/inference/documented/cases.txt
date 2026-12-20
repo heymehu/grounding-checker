@@ -1,0 +1,3 @@
+supported|The store closes at 6 pm.
+supported|Passes expire after one hundred and twenty days.
+supported|A locker costs $120 for twelve months.

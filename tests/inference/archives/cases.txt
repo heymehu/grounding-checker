@@ -1,0 +1,18 @@
+supported|The reading room does not open on Sunday.
+unsupported|The reading room opens on Sunday.
+supported|The reading room opens on Monday.
+supported|Archive cards expire after three hundred and sixty-five days.
+partial|Archive cards expire after three hundred fifty-six days.
+partial|Archive cards expire after sixty-five days.
+supported|A digitization plan costs $153 for a year.
+supported|A digitization plan costs $306 for two years.
+partial|A digitization plan costs $150 for twelve months.
+partial|A digitization plan costs $12.75 for six months.
+supported|The archive accepts 1,250 pages.
+partial|The archive accepts 250 pages.
+partial|The archive accepts one thousand five hundred and twenty pages.
+supported|Couriers deliver scans within two working days.
+partial|Couriers deliver scans within two days.
+unsupported|We do not accept manuscripts.
+supported|The catalog upgrade costs two hundred and forty dollars.
+partial|The catalog upgrade costs two hundred and fourteen dollars.

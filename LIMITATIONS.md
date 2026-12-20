@@ -1,26 +1,35 @@
 # Limits of the current rules
 
-The three previously documented paraphrases now pass. The [audit](tests/paraphrases/RESULTS.md)
-shows the original evidence and both verdicts. The [regression tests](tests/test_paraphrases.py)
-also cover incorrect day types, omitted conditions, negation, and changes to the refund recipient.
+The [audit](tests/inference/RESULTS.md) and [regression tests](tests/test_inference.py)
+cover the store closing time, the 120-day pass and the $120 locker total.
 
-## Assumptions to check when using a new policy
+## Assumptions
 
-- Working days, workdays and business days share a meaning. Counted calendar
-  days are ordinary elapsed days. An organization may define these terms
-  differently. The checker cannot calculate deadlines from holiday calendars.
-- The refund rule covers simple destinations such as a payment method, card,
-  account or wallet. It assumes that a reimbursement is a refund in this
-  context. It cannot reliably resolve complex instructions with multiple payees.
-- A supported verdict means the rules found no conflict. The hand-labeled
-  audit covers a small set of English policies.
+- Pronouns are linked locally. The checker looks for a single subject in
+  the previous sentence. It uses word endings to estimate singular or plural.
+  Irregular plurals, competing objects, and changes of topic can confuse it.
+- The written-number parser handles ordinary English whole numbers through
+  millions. It recognizes hundreds and larger counts, and smaller numbers
+  next to supported time units or dollar and euro names. It does not parse
+  arbitrary fractions, decimals in words, or every currency name.
+- A simple monthly price is assumed constant for the stated number of months.
+  The checker uses decimal arithmetic and twelve months per year. Explicit
+  prices for the requested period take priority. Adjustment keywords can block
+  a projection even when an additional fee applies to a different product.
+  The checker cannot infer the terms of a promotion or a prorated contract.
+- Working days mean business days. Counted calendar days are elapsed days.
+  The checker does not consult a holiday calendar. Treating reimbursement
+  as a refund assumes a shop-like context.
 
 ## Additional probes
 
-I ran these separately from the scored audit. All three returned partial.
+I ran these separately from the scored policy sets. Each returned partial.
 
-| Reference | Claim | What happened |
+| Reference | Claim | Explanation |
 | --- | --- | --- |
-| The store opens at 9 am. It closes at 6 pm. | The store closes at 6 pm. | The checker found the closing time but did not connect “it” to the store. |
-| Passes expire after 120 days. | Passes expire after one hundred and twenty days. | The written-number parser covers zero through ninety-nine. It read only the final twenty days. |
-| A locker costs $10 per month. | A locker costs $120 for twelve months. | The checker compares stated amounts. It does not multiply the rate or assume that a year has no discounts or additional fees. |
+| The office serves the store. It closes at 6 pm. | The office closes at 6 pm. | Either location could be the subject of the second sentence. |
+| A library card lasts 18 months. | A library card lasts one and a half years. | The parser does not evaluate mixed fractions. |
+| A pass costs $10 per month. A $5 fee applies. | A pass costs $125 for twelve months. | The policy does not specify whether the fee is charged once or repeatedly. |
+
+A supported verdict means these rules found no conflict. The audit is a
+small, hand-labeled challenge set and does not establish future accuracy.

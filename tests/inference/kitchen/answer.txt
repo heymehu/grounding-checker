@@ -1,0 +1,18 @@
+The teaching kitchen closes at 20:00.
+The teaching kitchen closes at 7 am.
+Kitchen licenses expire after three hundred days.
+Kitchen licenses expire after three hundred business days.
+The baker plan costs $25 per month.
+The baker plan costs $270 for twelve months.
+The baker plan costs two hundred and seventy dollars per year.
+The baker plan costs $300 for twelve months.
+The baker plan costs $25 annually.
+The baker plan costs $270 monthly.
+A freezer drawer costs $75 for a year.
+A freezer drawer costs $37.50 for six months.
+A freezer drawer costs $37.05 for 6 months.
+The pantry accepts 1,400 cans.
+The pantry accepts 400 cans.
+Trainees may use the mixer.
+The booking desk replies within 3 business days.
+The booking desk replies within 3 calendar days.

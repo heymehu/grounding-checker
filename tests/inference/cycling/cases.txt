@@ -1,0 +1,18 @@
+supported|The cycle depot closes at 22:00.
+partial|The cycle depot closes at 6 am.
+supported|Bike permits expire after 210 days.
+supported|Bike permits expire after thirty weeks.
+partial|Bike permits expire after ten days.
+partial|Bike permits expire after two hundred and ten working days.
+supported|The commuter plan costs $16 per month.
+supported|The commuter plan costs $150 per year.
+partial|The commuter plan costs $192 for twelve months.
+partial|The commuter plan costs $192 per year.
+partial|The commuter plan costs $16 per year.
+supported|The repair stand accepts 120 bikes per week.
+partial|The repair stand accepts 20 bikes per week.
+unsupported|We do not refund fees.
+unsupported|Members can borrow helmets.
+supported|Members can borrow helmets with staff approval.
+supported|The distance challenge starts on 2030-04-05.
+partial|The distance challenge starts on May 4, 2030.
